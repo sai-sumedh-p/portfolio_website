@@ -210,7 +210,10 @@ document.getElementById('main-nav').addEventListener('focusout', function (e) {
     }));
   }
   tools.forEach(function (tool) {
-    tool.addEventListener('click', function () { show(tool); });
+    tool.addEventListener('click', function () {
+      show(tool);
+      if (small.matches) answer.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // only moves if it is cut off
+    });
     tool.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !small.matches) show(tool); });
   });
   show(Array.prototype.find.call(tools, function (t) { return t.textContent === 'Python'; }));

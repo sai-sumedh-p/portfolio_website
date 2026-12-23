@@ -3306,6 +3306,7 @@ button.tool:hover {
 /* ========== SKILLS ON PHONES AND TABLETS ========== */
 /* main.js moves the answer into the group of the tapped tool */
 .tool-group .tool-readout {
+  scroll-margin: 90px 0 28px;
   margin-top: 20px;
   padding: 18px 0 0;
   border: 0;
