@@ -19,19 +19,12 @@
   <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="style.css">
   <link rel="preload" href="scenes/robot.splinecode.gz" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="https://cdn.jsdelivr.net/npm/@splinetool/viewer@2.0.259/build/spline-viewer.js" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="https://unpkg.com/@splinetool/runtime@2.0.259/build/bevel.wasm" as="fetch" crossorigin="anonymous">
+  <link rel="preload" href="https://cdn.spline.design/@splinetool/runtime@2.0.259/build/process.wasm" as="fetch" crossorigin="anonymous">
   <script>
-    // The 3D viewer, with a second server to fall back on
-    (function load(urls) {
-      var s = document.createElement('script');
-      s.type = 'module';
-      s.src = urls[0];
-      s.onerror = function () {
-        if (urls[1]) load(urls.slice(1));
-        else document.documentElement.classList.add('no-3d');
-      };
-      document.head.append(s);
-    })(['https://cdn.jsdelivr.net/npm/@splinetool/viewer@2.0.259/build/spline-viewer.js',
-      'https://unpkg.com/@splinetool/viewer@2.0.259/build/spline-viewer.js']);
+    // Coming back from another page of the site: skip the loading screen
+    try { if (sessionStorage.getItem('visited')) document.documentElement.classList.add('visited'); } catch (err) { /* private browsing */ }
   </script>
 </head>
 
@@ -59,7 +52,7 @@
 
   <!-- NAV -->
   <nav id="main-nav" aria-label="Main">
-    <a href="#hero" class="nav-logo">SSP<span class="accent">.</span></a>
+    <a href="#hero" class="nav-logo" aria-label="Sai Sumedh P, home">SSP<span class="accent">.</span></a>
     <button id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
@@ -68,6 +61,7 @@
       <li><a href="#projects">Projects</a></li>
       <li><a href="#skills">Skills</a></li>
       <li><a href="#experience">Experience</a></li>
+      <li><a href="photos.html">Photos</a></li>
       <li><a href="#contact">Contact</a></li>
       <li><a href="Sai_Sumedh_P_Resume.pdf" target="_blank" class="nav-cta">Resume</a></li>
     </ul>
@@ -78,7 +72,8 @@
   <section id="hero">
     <!-- Spline 3D Robot -->
     <div class="spline-wrapper">
-      <spline-viewer id="hero-robot" events-target="global" loading="eager"></spline-viewer>
+      <img class="robot-still" src="media/robot-still.webp" alt="" width="1600" height="900">
+      <iframe id="hero-robot" class="scene" title="3D robot" sandbox="allow-scripts" tabindex="-1" data-scene="scenes/robot.splinecode.gz" data-style="hero"></iframe>
     </div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
@@ -94,14 +89,14 @@
     </div>
     <ul class="callouts">
       <li class="c-see"><a href="#robot-cell"><strong>Sees</strong>A camera pipeline that finds parts and sorts them by color and shape</a></li>
-      <li class="c-grip"><a href="#robot-cell"><strong>Handles</strong>An industrial arm, stacking 15% faster</a></li>
+      <li class="c-grip"><a href="#robot-cell"><strong>Handles</strong>An industrial arm that palletizes, stacks and sorts</a></li>
       <li class="c-move"><a href="#crop-vehicle"><strong>Moves</strong>A crop-spraying vehicle, built from the frame up</a></li>
     </ul>
     <dl class="hero-stats">
-      <div><dd>15%</dd><dt>faster robot cycle time</dt></div>
-      <div><dd>0.207 mm</dd><dt>tool calibration error</dt></div>
       <div><dd>Top 2</dd><dt>of 1,400+ teams, NitiQuest 2026</dt></div>
-      <div><dd>9.02</dd><dt>CGPA out of 10</dt></div>
+      <div><dd>2nd place</dd><dt>ICSRF 2025 Hackathon</dt></div>
+      <div><dd>1st prize</dd><dt>Amrita University Hackathon</dt></div>
+      <div><dd>9.02 / 10</dd><dt>CGPA, B.Tech Robotics</dt></div>
     </dl>
   </section>
 
@@ -126,7 +121,7 @@
           <span class="badge badge-blue"><span class="pulse-dot blue"></span>Building in Public</span>
         </div>
       </div>
-      <div class="about-right reveal-right">
+      <div class="about-right">
         <p class="bio-text">
           I'm a <span class="gradient-text">third-year Automation and Robotics Engineering student</span> at Amrita
           Vishwa Vidyapeetham, Coimbatore. I take ideas from CAD and simulation to working hardware.
@@ -137,10 +132,16 @@
           <span class="gradient-text">top 2 of 1,400+ teams</span> at the NitiQuest 2026 national challenge. I'm looking
           for a robotics or automation internship.
         </p>
-        <dl class="facts">
+        <dl class="facts" data-stagger>
           <div><dt>Studying</dt><dd>B.Tech in Automation and Robotics, 2024&ndash;2028, on a merit scholarship</dd></div>
           <div><dt>Building now</dt><dd><a href="ongoing.html" class="project-link">A vision-guided SO-ARM101 arm with ROS 2</a></dd></div>
-          <div><dt>Leading</dt><dd>Sports Vice Captain. Former School Captain and lab in-charge, mentoring 40+ juniors</dd></div>
+          <div><dt>Leadership</dt><dd>
+            <ul>
+              <li><strong>Sports Vice Captain</strong>, Amrita Vishwa Vidyapeetham</li>
+              <li><strong>Student In-Charge, Atal Tinkering Lab</strong>, mentoring 40+ juniors</li>
+              <li><strong>One of the former School Captains</strong>, Sainik School Kodagu</li>
+            </ul>
+          </dd></div>
           <div><dt>Speaking</dt><dd>English, Hindi, Telugu, Kannada</dd></div>
         </dl>
       </div>
@@ -162,7 +163,7 @@
       <button class="filter-btn" aria-pressed="false" data-filter="cad">CAD</button>
     </div>
     <div class="project-list">
-      <article class="case glass reveal-left" id="robot-cell" data-category="robotics">
+      <article class="case glass reveal-up" id="robot-cell" data-category="robotics">
         <div class="case-main">
           <div class="case-media cell-stage">
           <div class="robot-cell" aria-hidden="true">
@@ -185,13 +186,13 @@
           <div><dt>Result</dt><dd><strong>Palletizing is 15% faster</strong>, using path blending and joint-space motion. The tool center point is calibrated to a <strong>0.207 mm</strong> residual error.<span class="cycle" role="img" aria-label="Cycle time fell from 11.0 to 9.3 seconds"><span><i style="width:100%"></i>11.0 s before</span><span class="after"><i style="width:84.5%"></i>9.3 s after</span></span></dd></div>
         </dl>
       </article>
-      <article class="case glass reveal-right" id="crop-vehicle" data-category="robotics">
+      <article class="case glass reveal-up" id="crop-vehicle" data-category="robotics">
         <div class="case-main">
-          <div class="case-media duo">
-            <div class="video"><video src="media/rover-drive.mp4" poster="media/rover-drive.jpg" width="960" height="540" muted loop playsinline preload="metadata" aria-label="The vehicle chassis driving in a workshop under remote control"></video><button class="media-toggle" type="button" aria-label="Pause video"></button></div>
-            <img src="media/rover.jpg" alt="The finished vehicle: an aluminium frame on four driven wheels, with two spray arms on masts" width="720" height="1031" loading="lazy" decoding="async">
+          <div class="case-media">
+            <svg class="art" viewBox="0 0 480 270" role="img" aria-label="Side view of the crop-spraying vehicle: a box frame on wheels, with two masts carrying spray arms" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M40 233V216M40 224C31 222 29 214 29 210C37 211 40 217 40 224C40 217 43 211 51 210C51 214 49 222 40 224" stroke="#40406a" stroke-width="2"/><path d="M75 233V216M75 224C66 222 64 214 64 210C72 211 75 217 75 224C75 217 78 211 86 210C86 214 84 222 75 224" stroke="#40406a" stroke-width="2"/><path d="M110 233V216M110 224C101 222 99 214 99 210C107 211 110 217 110 224C110 217 113 211 121 210C121 214 119 222 110 224" stroke="#40406a" stroke-width="2"/><path d="M370 233V216M370 224C361 222 359 214 359 210C367 211 370 217 370 224C370 217 373 211 381 210C381 214 379 222 370 224" stroke="#40406a" stroke-width="2"/><path d="M405 233V216M405 224C396 222 394 214 394 210C402 211 405 217 405 224C405 217 408 211 416 210C416 214 414 222 405 224" stroke="#40406a" stroke-width="2"/><path d="M440 233V216M440 224C431 222 429 214 429 210C437 211 440 217 440 224C440 217 443 211 451 210C451 214 449 222 440 224" stroke="#40406a" stroke-width="2"/><path class="ground" d="M0 234H480" stroke="#40406a" stroke-width="2" stroke-dasharray="26 12"/><path class="spray" d="M82 74L52 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M82 74L72 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M82 74L92 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M82 74L112 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L368 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L388 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L408 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L428 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><g stroke="#818cf8" stroke-width="3"><path d="M172 122H308V196H172ZM172 158H308"/><path d="M205 122V56M275 122V56"/><path d="M205 62H82V70M275 62H398V70" stroke-width="4"/></g><rect x="196" y="164" width="52" height="24" rx="3" fill="#12121f" stroke="#e2e8f0" stroke-width="2"/><path d="M205 122C216 104 262 104 275 122" stroke="#e2e8f0" stroke-width="2"/><g fill="#818cf8"><rect x="198" y="48" width="14" height="16" rx="3"/><rect x="268" y="48" width="14" height="16" rx="3"/></g><g transform="translate(180 208)"><circle r="25" stroke="#818cf8" stroke-width="3" fill="#12121f"/><g class="spin"><path d="M-17 0H17M0 -17V17" stroke="#40406a" stroke-width="3"/></g><circle r="5" fill="#818cf8"/></g><g transform="translate(300 208)"><circle r="25" stroke="#818cf8" stroke-width="3" fill="#12121f"/><g class="spin"><path d="M-17 0H17M0 -17V17" stroke="#40406a" stroke-width="3"/></g><circle r="5" fill="#818cf8"/></g></svg>
+            <button class="media-toggle" type="button" aria-label="Pause animation"></button>
           </div>
-          <p class="caption">Remote-controlled chassis test, and the vehicle with its spray arms</p>
+          <p class="caption">Drawing of the vehicle with its two spray arms</p>
           <h3>Autonomous Crop-Spraying Ground Vehicle</h3>
           <span class="project-meta">Jul 2026</span>
           <ul class="tags"><li>Fusion 360</li><li>SLA 3D printing</li><li>Motor control</li></ul>
@@ -215,7 +216,7 @@
         </div>
       </article>
       <article class="project-card glass reveal-right" id="stock" data-category="ai">
-        <div class="card-media"><img src="media/stock.jpg" alt="The stock analyzer page with probability gauges and a price chart" width="960" height="540" loading="lazy" decoding="async"></div>
+        <div class="card-media"><svg class="art" viewBox="0 0 480 270" role="img" aria-label="Drawing of a price chart with candles and a moving average" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M48 60V212H432" stroke="#40406a" stroke-width="2"/><path d="M48 98H432M48 136H432M48 174H432" stroke="#40406a" opacity=".4"/><path d="M75 127V161" stroke="#818cf8" stroke-width="2"/><rect x="68" y="138" width="14" height="12" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M102 127V157" stroke="#40406a" stroke-width="2"/><rect x="95" y="138" width="14" height="8" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M129 117V157" stroke="#818cf8" stroke-width="2"/><rect x="122" y="128" width="14" height="18" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M156 117V145" stroke="#40406a" stroke-width="2"/><rect x="149" y="128" width="14" height="6" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M183 107V145" stroke="#818cf8" stroke-width="2"/><rect x="176" y="118" width="14" height="16" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M210 107V135" stroke="#40406a" stroke-width="2"/><rect x="203" y="118" width="14" height="6" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M237 93V135" stroke="#818cf8" stroke-width="2"/><rect x="230" y="104" width="14" height="20" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M264 93V123" stroke="#40406a" stroke-width="2"/><rect x="257" y="104" width="14" height="8" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M291 85V123" stroke="#818cf8" stroke-width="2"/><rect x="284" y="96" width="14" height="16" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M318 85V113" stroke="#40406a" stroke-width="2"/><rect x="311" y="96" width="14" height="6" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M345 73V113" stroke="#818cf8" stroke-width="2"/><rect x="338" y="84" width="14" height="18" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M372 73V103" stroke="#40406a" stroke-width="2"/><rect x="365" y="84" width="14" height="8" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M399 65V103" stroke="#818cf8" stroke-width="2"/><rect x="392" y="76" width="14" height="16" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path class="trace" pathLength="1" d="M75 166L102 167L129 162L156 158L183 154L210 148L237 142L264 136L291 131L318 126L345 120L372 116L399 110" stroke="#e2e8f0" stroke-width="2.5"/></svg></div>
         <div class="card-body">
           <span class="project-meta">Oct 2026, team of 5</span>
           <h3>Stock Market Analysis Platform</h3>
@@ -243,12 +244,24 @@
         </div>
       </article>
     </div>
-    <div class="more-links reveal-up">
-      <a href="ongoing.html" class="more-link glass">
-        <span><strong>Ongoing Projects</strong><small>SO-ARM101 robot arm with ROS 2, MoveIt 2 and Isaac Sim</small></span><span aria-hidden="true">→</span>
+    <div class="doors" data-stagger>
+      <a href="ongoing.html" class="door glass">
+        <svg viewBox="0 0 160 110" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 98H148" stroke="#40406a" stroke-width="2"/><g stroke="#818cf8" stroke-width="7"><path d="M58 88L44 40L100 24"/></g><path d="M100 24V44M91 56V46H109V56" stroke="#e2e8f0" stroke-width="2.5"/><rect x="92" y="60" width="16" height="16" rx="2" fill="#818cf8"/><g fill="#050508" stroke="#818cf8" stroke-width="2.5"><circle cx="58" cy="88" r="7"/><circle cx="44" cy="40" r="6"/><circle cx="100" cy="24" r="5"/></g></svg>
+        <span class="door-text">
+          <span class="project-meta">In progress</span>
+          <strong>Ongoing Projects</strong>
+          <span>A vision-guided SO-ARM101 arm on ROS 2. Try a simple version yourself.</span>
+        </span>
+        <span class="door-arrow" aria-hidden="true"></span>
       </a>
-      <a href="coursework.html" class="more-link glass">
-        <span><strong>Coursework &amp; Labs</strong><small>End-semester projects and lab work</small></span><span aria-hidden="true">→</span>
+      <a href="coursework.html" class="door glass">
+        <svg viewBox="0 0 160 110" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10V98H150" stroke="#40406a" stroke-width="2"/><path d="M14 38H150" stroke="#40406a" stroke-width="2" stroke-dasharray="4 6"/><path d="M14 98C34 98 38 14 58 14S80 56 94 50S112 32 124 37H150" stroke="#818cf8" stroke-width="4"/></svg>
+        <span class="door-text">
+          <span class="project-meta">5 projects and lab work</span>
+          <strong>Coursework &amp; Labs</strong>
+          <span>Everything by subject, with a PID controller you can tune.</span>
+        </span>
+        <span class="door-arrow" aria-hidden="true"></span>
       </a>
     </div>
   </section>
@@ -263,8 +276,8 @@
     </div>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-arduino" viewBox="0 0 24 24"><path d="M18.087 6.146c-.3 0-.607.017-.907.069-2.532.367-4.23 2.239-5.18 3.674-.95-1.435-2.648-3.307-5.18-3.674a6.49 6.49 0 0 0-.907-.069C2.648 6.146 0 8.77 0 12s2.656 5.854 5.913 5.854c.3 0 .607-.017.916-.069 2.531-.376 4.23-2.247 5.18-3.683.949 1.436 2.647 3.307 5.18 3.683.299.043.607.069.915.069C21.344 17.854 24 15.23 24 12s-2.656-5.854-5.913-5.854zM6.53 15.734a3.837 3.837 0 0 1-.625.043c-2.148 0-3.889-1.7-3.889-3.777 0-2.085 1.749-3.777 3.898-3.777.208 0 .416.017.624.043 2.39.35 3.847 2.768 4.347 3.734-.508.974-1.974 3.384-4.355 3.734zm11.558.043c-.208 0-.416-.017-.624-.043-2.39-.35-3.856-2.768-4.347-3.734.491-.966 1.957-3.384 4.347-3.734.208-.026.416-.043.624-.043 2.149 0 3.89 1.7 3.89 3.777 0 2.085-1.75 3.777-3.89 3.777zm1.65-4.404v1.134h-1.205v1.182h-1.156v-1.182H16.17v-1.134h1.206V10.19h1.156v1.183h1.206zM4.246 12.498H7.82v-1.125H4.245v1.125z"/></symbol><symbol id="i-arm" viewBox="0 0 24 24"><path d="M5.419 8.534h1.614v6.911H5.419v-.72c-.71.822-1.573.933-2.07.933C1.218 15.658 0 13.882 0 11.985c0-2.253 1.542-3.633 3.37-3.633.507 0 1.4.132 2.049.984zm-3.765 3.491c0 1.198.751 2.202 1.918 2.202 1.015 0 1.959-.74 1.959-2.181 0-1.512-.934-2.233-1.959-2.233-1.167-.01-1.918.974-1.918 2.212zm7.297-3.49h1.613v.618a3 3 0 0 1 .67-.578c.314-.183.619-.233.984-.233.396 0 .822.06 1.269.324l-.66 1.462a1.432 1.432 0 0 0-.822-.244c-.345 0-.69.05-1.005.376-.446.477-.446 1.136-.446 1.593v3.582H8.94zm5.56 0h1.614v.639c.538-.66 1.177-.822 1.705-.822.72 0 1.4.345 1.786 1.015.579-.822 1.441-1.015 2.05-1.015.842 0 1.573.396 1.969 1.086.132.233.365.74.365 1.745v4.272h-1.614V11.65c0-.771-.08-1.086-.152-1.228-.101-.264-.345-.609-.923-.609-.396 0-.741.213-.954.508-.284.395-.315.984-.315 1.572v3.562H18.43V11.65c0-.771-.081-1.086-.152-1.228-.102-.264-.345-.609-.924-.609-.396 0-.74.213-.954.508-.284.395-.314.984-.314 1.572v3.562h-1.573z"/></symbol><symbol id="i-autodesk" viewBox="0 0 24 24"><path d="m.129 20.202 14.7-9.136h7.625c.235 0 .445.188.445.445 0 .21-.092.305-.21.375l-7.222 4.323c-.47.283-.633.845-.633 1.265l-.008 2.725H24V4.362a.561.561 0 0 0-.585-.562h-8.752L0 12.893V20.2h.129z"/></symbol><symbol id="i-c" viewBox="0 0 24 24"><path d="M16.5921 9.1962s-.354-3.298-3.627-3.39c-3.2741-.09-4.9552 2.474-4.9552 6.14 0 3.6651 1.858 6.5972 5.0451 6.5972 3.184 0 3.5381-3.665 3.5381-3.665l6.1041.365s.36 3.31-2.196 5.836c-2.552 2.5241-5.6901 2.9371-7.8762 2.9201-2.19-.017-5.2261.034-8.1602-2.97-2.938-3.0101-3.436-5.9302-3.436-8.8002 0-2.8701.556-6.6702 4.047-9.5502C7.444.72 9.849 0 12.254 0c10.0422 0 10.7172 9.2602 10.7172 9.2602z"/></symbol><symbol id="i-cplusplus" viewBox="0 0 24 24"><path d="M22.394 6c-.167-.29-.398-.543-.652-.69L12.926.22c-.509-.294-1.34-.294-1.848 0L2.26 5.31c-.508.293-.923 1.013-.923 1.6v10.18c0 .294.104.62.271.91.167.29.398.543.652.69l8.816 5.09c.508.293 1.34.293 1.848 0l8.816-5.09c.254-.147.485-.4.652-.69.167-.29.27-.616.27-.91V6.91c.003-.294-.1-.62-.268-.91zM12 19.11c-3.92 0-7.109-3.19-7.109-7.11 0-3.92 3.19-7.11 7.11-7.11a7.133 7.133 0 016.156 3.553l-3.076 1.78a3.567 3.567 0 00-3.08-1.78A3.56 3.56 0 008.444 12 3.56 3.56 0 0012 15.555a3.57 3.57 0 003.08-1.778l3.078 1.78A7.135 7.135 0 0112 19.11zm7.11-6.715h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79zm2.962 0h-.79v.79h-.79v-.79h-.79v-.79h.79v-.79h.79v.79h.79z"/></symbol><symbol id="i-git" viewBox="0 0 24 24"><path d="M23.546 10.93L13.067.452c-.604-.603-1.582-.603-2.188 0L8.708 2.627l2.76 2.76c.645-.215 1.379-.07 1.889.441.516.515.658 1.258.438 1.9l2.658 2.66c.645-.223 1.387-.078 1.9.435.721.72.721 1.884 0 2.604-.719.719-1.881.719-2.6 0-.539-.541-.674-1.337-.404-1.996L12.86 8.955v6.525c.176.086.342.203.488.348.713.721.713 1.883 0 2.6-.719.721-1.889.721-2.609 0-.719-.719-.719-1.879 0-2.598.182-.18.387-.316.605-.406V8.835c-.217-.091-.424-.222-.6-.401-.545-.545-.676-1.342-.396-2.009L7.636 3.7.45 10.881c-.6.605-.6 1.584 0 2.189l10.48 10.477c.604.604 1.582.604 2.186 0l10.43-10.43c.605-.603.605-1.582 0-2.187"/></symbol><symbol id="i-mitsubishi" viewBox="0 0 24 24"><path d="M8 22.38H0l4-6.92h8zm8 0h8l-4-6.92h-8zm0-13.84l-4-6.92-4 6.92 4 6.92Z"/></symbol><symbol id="i-numpy" viewBox="0 0 24 24"><path d="M10.315 4.876L6.3048 2.8517l-4.401 2.1965 4.1186 2.0683zm1.8381.9277l4.2045 2.1223-4.3622 2.1906-4.125-2.0718zm5.6153-2.9213l4.3193 2.1658-3.863 1.9402-4.2131-2.1252zm-1.859-.9329L12.021 0 8.1742 1.9193l4.0068 2.0208zm-3.0401 16.7443V24l4.7107-2.3507-.0053-5.3085zm4.7037-4.2057l-.0052-5.2528-4.6985 2.3356v5.2546zm5.6553-.9845v5.327l-4.0178 2.0052-.0029-5.3028zm0-1.8626V6.4214l-4.0253 2.001.0034 5.2633zM11.2062 11.571L8.0333 9.9756v6.895s-3.8804-8.2564-4.2399-8.998c-.0463-.0957-.2371-.2007-.2858-.2262C2.8118 7.2812.773 6.2485.773 6.2485V18.43l2.8204 1.5076v-6.3674s3.8392 7.3775 3.878 7.458c.0389.0807.4245.8582.8362 1.1314.5485.363 2.8992 1.7766 2.8992 1.7766z"/></symbol><symbol id="i-opencv" viewBox="0 0 24 24"><path d="M11.8992.8525C8.735.8525 6.17 3.4175 6.17 6.5817c0 2.102 1.1321 3.9398 2.8198 4.9366l1.6412-2.7849c.0411-.0699.0176-.1593-.0495-.2048-.6233-.4227-1.0328-1.137-1.0328-1.947 0-1.298 1.0524-2.3504 2.3505-2.3504 1.2981 0 2.3505 1.0524 2.3505 2.3505 0 .8098-.4095 1.5242-1.0328 1.947-.0671.0454-.0907.1348-.0495.2047l1.6414 2.785c1.6878-.9969 2.8199-2.8346 2.8199-4.9367 0-3.1642-2.5653-5.7292-5.7295-5.7292zm-6.17 10.8366C2.565 11.6891 0 14.2541 0 17.4183c0 3.1642 2.565 5.7292 5.7292 5.7292 3.1798 0 5.8074-2.6995 5.7275-5.8762H8.2313c-.0847 0-.1513.0717-.1519.1564-.0082 1.266-1.0644 2.3411-2.3502 2.3411-1.2981 0-2.3505-1.0524-2.3505-2.3505 0-1.2982 1.0524-2.3505 2.3505-2.3505.34 0 .663.0724.9547.2022.0713.0318.1566.0077.1962-.0595l1.6464-2.7935c-.8273-.4636-1.7815-.7279-2.7973-.7279zm15.4424.7614l-1.6366 2.7878c-.041.07-.0172.1594.05.2048.624.4217 1.0348 1.1354 1.0363 1.9452.0022 1.298-1.0483 2.352-2.3465 2.3542-1.298.0023-2.3523-1.0482-2.3545-2.3462-.0015-.8098.4068-1.5248 1.0294-1.9486.067-.0457.0905-.1353.0492-.2051l-1.6464-2.7818c-1.6859.9998-2.8146 2.8394-2.811 4.9415.0056 3.1641 2.575 5.7248 5.7393 5.7192 3.1641-.0054 5.7246-2.575 5.7192-5.7392-.0037-2.1022-1.139-3.938-2.8284-4.9318z"/></symbol><symbol id="i-pandas" viewBox="0 0 24 24"><path d="M16.922 0h2.623v18.104h-2.623zm-4.126 12.94h2.623v2.57h-2.623zm0-7.037h2.623v5.446h-2.623zm0 11.197h2.623v5.446h-2.623zM4.456 5.896h2.622V24H4.455zm4.213 2.559h2.623v2.57H8.67zm0 4.151h2.623v5.447H8.67zm0-11.187h2.623v5.446H8.67Z"/></symbol><symbol id="i-python" viewBox="0 0 24 24"><path d="M14.25.18l.9.2.73.26.59.3.45.32.34.34.25.34.16.33.1.3.04.26.02.2-.01.13V8.5l-.05.63-.13.55-.21.46-.26.38-.3.31-.33.25-.35.19-.35.14-.33.1-.3.07-.26.04-.21.02H8.77l-.69.05-.59.14-.5.22-.41.27-.33.32-.27.35-.2.36-.15.37-.1.35-.07.32-.04.27-.02.21v3.06H3.17l-.21-.03-.28-.07-.32-.12-.35-.18-.36-.26-.36-.36-.35-.46-.32-.59-.28-.73-.21-.88-.14-1.05-.05-1.23.06-1.22.16-1.04.24-.87.32-.71.36-.57.4-.44.42-.33.42-.24.4-.16.36-.1.32-.05.24-.01h.16l.06.01h8.16v-.83H6.18l-.01-2.75-.02-.37.05-.34.11-.31.17-.28.25-.26.31-.23.38-.2.44-.18.51-.15.58-.12.64-.1.71-.06.77-.04.84-.02 1.27.05zm-6.3 1.98l-.23.33-.08.41.08.41.23.34.33.22.41.09.41-.09.33-.22.23-.34.08-.41-.08-.41-.23-.33-.33-.22-.41-.09-.41.09zm13.09 3.95l.28.06.32.12.35.18.36.27.36.35.35.47.32.59.28.73.21.88.14 1.04.05 1.23-.06 1.23-.16 1.04-.24.86-.32.71-.36.57-.4.45-.42.33-.42.24-.4.16-.36.09-.32.05-.24.02-.16-.01h-8.22v.82h5.84l.01 2.76.02.36-.05.34-.11.31-.17.29-.25.25-.31.24-.38.2-.44.17-.51.15-.58.13-.64.09-.71.07-.77.04-.84.01-1.27-.04-1.07-.14-.9-.2-.73-.25-.59-.3-.45-.33-.34-.34-.25-.34-.16-.33-.1-.3-.04-.25-.02-.2.01-.13v-5.34l.05-.64.13-.54.21-.46.26-.38.3-.32.33-.24.35-.2.35-.14.33-.1.3-.06.26-.04.21-.02.13-.01h5.84l.69-.05.59-.14.5-.21.41-.28.33-.32.27-.35.2-.36.15-.36.1-.35.07-.32.04-.28.02-.21V6.07h2.09l.14.01zm-6.47 14.25l-.23.33-.08.41.08.41.23.33.33.23.41.08.41-.08.33-.23.23-.33.08-.41-.08-.41-.23-.33-.33-.23-.41-.08-.41.08z"/></symbol><symbol id="i-raspberrypi" viewBox="0 0 24 24"><path d="m19.8955 10.8961-.1726-.3028c.0068-2.1746-1.0022-3.061-2.1788-3.7348.356-.0938.7237-.1711.8245-.6182.6118-.1566.7397-.4398.8011-.7398.16-.1066.6955-.4061.6394-.9211.2998-.2069.4669-.4725.3819-.8487.3222-.3515.407-.6419.2702-.9096.3868-.4805.2152-.7295.05-.9817.2897-.5254.0341-1.0887-.7758-.9944-.3221-.4733-1.0244-.3659-1.133-.3637-.1215-.1519-.2819-.2821-.7755-.219-.3197-.2851-.6771-.2364-1.0458-.0964-.4378-.3403-.7275-.0675-1.0584.0356-.53-.1706-.6513.0631-.9117.1583-.5781-.1203-.7538.1416-1.0309.4182l-.3224-.0063c-.8719.5061-1.305 1.5366-1.4585 2.0664-.1536-.5299-.5858-1.5604-1.4575-2.0664l-.3223.0063C9.942.5014 9.7663.2394 9.1883.3597 8.9279.2646 8.807.0309 8.2766.2015c-.2172-.0677-.417-.2084-.6522-.2012l.0004.0002C7.5017.0041 7.369.049 7.2185.166c-.3688-.1401-.7262-.1887-1.0459.0964-.4936-.0631-.654.0671-.7756.219C5.2887.4791 4.5862.3717 4.264.845c-.8096-.0943-1.0655.4691-.7756.9944-.1653.2521-.3366.5013.05.9819-.1367.2677-.0519.5581.2703.9096-.085.3763.0822.6418.3819.8487-.0561.515.4795.8144.6394.9211.0614.3001.1894.5832.8011.7398.1008.4472.4685.5244.8245.6183-1.1766.6737-2.1856 1.56-2.1788 3.7348l-.1724.3028c-1.3491.8082-2.5629 3.4056-.6648 5.5167.124.6609.3319 1.1355.5171 1.6609.2769 2.117 2.0841 3.1082 2.5608 3.2255.6984.524 1.4423 1.0212 2.449 1.3696.949.964 1.977 1.3314 3.0107 1.3308.0152 0 .0306.0002.0457 0 1.0337.0006 2.0618-.3668 3.0107-1.3308 1.0067-.3483 1.7506-.8456 2.4491-1.3696.4766-.1173 2.2838-1.1085 2.5607-3.2255.1851-.5253.3931-1 .517-1.6609 1.8981-2.1113.6843-4.7089-.6649-5.517zm-1.0386-.3715c-.0704.8759-4.6354-3.0504-3.8472-3.1808 2.1391-.3558 3.9191.896 3.8472 3.1808zm-2.0155 4.3649c-1.1481.7409-2.8025.2626-3.6953-1.0681-.8928-1.3306-.6858-3.0101.4623-3.7509 1.1481-.7409 2.8025-.2627 3.6953 1.068.8927 1.3307.6858 3.0101-.4623 3.751zM13.6591 1.3721c.0396.1967.0843.321.1354.3577.2537-.272.4611-.5506.7878-.8123.0011.1537-.0776.3205.1169.4425.1752-.2356.4119-.4459.7263-.6244-.1514.2611-.026.3404.0554.4486.24-.2059.4681-.4144.9109-.5759-.121.1474-.2902.2914-.1108.4607.2473-.1544.496-.3086 1.0833-.4183-.1323.1475-.4059.295-.2401.4426.3104-.1186.6539-.2047 1.034-.2546-.182.1496-.3337.2963-.1846.4122.3323-.1022.7899-.2398 1.2372-.1212l-.2832.2849c-.0314.0382.6623.0297 1.1202.0364-.167.2321-.3375.4562-.437.8548.0454.0459.2723.0204.4862 0-.2194.4618-.6004.5783-.6893.776.134.1015.32.075.5232.006-.158.3254-.4892.5484-.7509.8123.0662.047.1818.075.4555.0425-.2418.257-.5339.492-.8802.7032.0614.0708.2722.0681.4678.0727-.3136.3069-.7173.466-1.0955.6668.1885.1288.3234.0988.4678.097-.2676.2198-.7225.3342-1.1448.4668.0803.1249.1607.1589.3324.194-.447.2473-1.0873.1343-1.2679.2607.0435.1243.1665.2053.3139.2728-.7197.0418-2.6879-.0262-3.0652-1.5156.7367-.8094 2.0813-1.7593 4.394-2.934-1.7994.6022-3.4229 1.405-4.7817 2.5096-1.5978-.7436-.4965-2.6197.283-3.3645zm-1.6126 5.3718c1.1329-.0123 2.5356.8325 2.53 1.6286-.005.7027-.9851 1.2715-2.5213 1.2607-1.5043-.0177-2.5172-.7148-2.5137-1.3957.003-.5603 1.2282-1.5263 2.505-1.4936zm-5.7646-.6006c.1717-.0351.252-.0692.3323-.194-.4223-.1327-.8772-.247-1.1448-.4668.1444.0018.2792.0318.4678-.097-.3783-.2008-.782-.3599-1.0956-.6668.1955-.0048.4064-.002.4677-.0728-.3462-.2113-.6383-.4463-.8801-.7033.2738.0325.3893.0045.4555-.0425-.2617-.264-.593-.487-.7509-.8123.2032.069.3892.0954.5232-.006-.089-.1977-.47-.3142-.6894-.776.214.0204.4409.0459.4863 0-.0994-.3985-.2698-.6226-.4369-.8547.4579-.0067 1.1516.0018 1.1202-.0364l-.2831-.2849c.4472-.1186.9049.019 1.2371.1213.1492-.1159-.0026-.2626-.1847-.4123.3801.05.7236.1361 1.034.2547.1659-.1476-.1076-.2951-.24-.4426.5872.1097.8361.2639 1.0833.4183.1794-.1694.0103-.3133-.1108-.4607.4428.1615.6709.37.911.5759.0814-.1082.2068-.1875.0554-.4486.3143.1785.5511.3888.7263.6244.1945-.122.1159-.2888.1169-.4426.3267.2618.534.5404.7879.8124.0511-.0366.0959-.161.1354-.3577.7794.7448 1.8807 2.6208.2831 3.3646-1.3589-1.1039-2.9817-1.9064-4.78-2.5086 2.3115 1.174 3.6556 2.1239 4.392 2.9328-.3773 1.4895-2.3455 1.5575-3.0651 1.5157.1473-.0676.2703-.1485.3139-.2728-.1806-.1264-.8209-.0134-1.2679-.2607zm2.8175 1.1334c.7881.1304-3.7769 4.0567-3.8472 3.1809-.0719-2.2846 1.7079-3.5367 3.8472-3.1809zm-4.847 8.7567c-1.1094-.8789-1.4668-3.4529.5901-4.6097 1.2394-.3273.4184 5.051-.5901 4.6097zm4.2656 4.5989c-.6257.3719-2.1452.2187-3.2252-1.3095-.7283-1.2823-.6345-2.5872-.123-2.9705.7648-.4589 1.9464.1609 2.8559 1.2003.7923.9405 1.1536 2.5927.4923 3.0797zm-1.2415-5.6086c-1.1481-.7409-1.3551-2.4203-.4623-3.7511.8928-1.3307 2.5472-1.8089 3.6952-1.068 1.1481.7409 1.3551 2.4203.4623 3.7509-.8926 1.3308-2.5471 1.809-3.6952 1.0682zm4.7948 8.2279c-1.3763.0584-2.7258-1.1105-2.7081-1.5157-.0206-.594 1.6758-1.0578 2.782-1.0306 1.1131-.0479 2.6068.3531 2.6097.8851.0184.5166-1.3547 1.6838-2.6836 1.6612zm2.7584-5.8578c.0081 1.3899-1.226 2.5225-2.7562 2.5299-1.5302.0073-2.7773-1.1135-2.7854-2.5033v-.0265c-.008-1.3899 1.2259-2.5226 2.7562-2.5299 1.5302-.0073 2.7773 1.1134 2.7853 2.5033a.7794.7794 0 0 1 .0001.0265zm3.855 2.0029c-1.186 1.6208-2.7916 1.684-3.3896 1.2325-.6255-.5811-.148-2.3854.7094-3.3747v-.0003c.9812-1.0912 2.0302-1.8037 2.7609-1.2469.4919.4828.7805 2.3008-.0807 3.3894zm1.0724-3.4301c-1.0086.4413-1.8298-4.9372-.5901-4.61 2.0568 1.1569 1.6994 3.731.5901 4.61zm-.0256-8.3279h.2985v-.5304h.2986c.1502 0 .2053.0624.2262.2052.0152.1088.0113.2395.0477.3253h.2984c-.0533-.0763-.0515-.2358-.0571-.3213-.0097-.1373-.0513-.2796-.1977-.3176v-.0037c.1502-.061.2149-.1807.2149-.341 0-.2048-.1539-.3738-.3974-.3738h-.732v1.3573zm.2985-1.1255h.3269c.1333 0 .2054.0573.2054.188 0 .1369-.0721.1942-.2054.1942H20.03v-.3822zm-1.0337.4633c0 .7009.5682 1.2694 1.2695 1.2694s1.2695-.5684 1.2695-1.2694c0-.7013-.5683-1.2697-1.2695-1.2697-.7013 0-1.2695.5684-1.2695 1.2697zm2.3275 0c0 .5845-.4737 1.058-1.058 1.058s-1.058-.4735-1.058-1.058c0-.5849.4737-1.058 1.058-1.058s1.058.4731 1.058 1.058z"/></symbol><symbol id="i-ros" viewBox="0 0 24 24"><path d="M2.807 0C1.353 0 .173 1.22.173 2.722c0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.635-1.22 2.635-2.723S4.262 0 2.807 0zM12 0c-1.455 0-2.634 1.22-2.634 2.722 0 1.504 1.18 2.723 2.634 2.723 1.455 0 2.634-1.22 2.634-2.723S13.454 0 12 0zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723S22.647 0 21.193 0zM2.807 9.277C1.353 9.277.173 10.497.173 12s1.18 2.722 2.634 2.722c1.455 0 2.635-1.219 2.635-2.722 0-1.504-1.18-2.723-2.635-2.723zm9.193 0c-1.455 0-2.634 1.22-2.634 2.723s1.18 2.722 2.634 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zm9.193 0c-1.455 0-2.635 1.22-2.635 2.723s1.18 2.722 2.635 2.722c1.455 0 2.634-1.219 2.634-2.722 0-1.504-1.18-2.723-2.634-2.723zM2.807 18.555c-1.454 0-2.634 1.22-2.634 2.722C.173 22.781 1.353 24 2.807 24c1.455 0 2.635-1.22 2.635-2.723s-1.18-2.722-2.635-2.722zm9.193 0c-1.455 0-2.634 1.22-2.634 2.722C9.366 22.781 10.546 24 12 24c1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722zm9.193 0c-1.455 0-2.635 1.22-2.635 2.722 0 1.504 1.18 2.723 2.635 2.723 1.455 0 2.634-1.22 2.634-2.723s-1.18-2.722-2.634-2.722z"/></symbol><symbol id="i-scikitlearn" viewBox="0 0 24 24"><path d="M15.601 5.53c-1.91.035-3.981.91-5.63 2.56-2.93 2.93-2.083 8.53-1.088 9.525.805.804 6.595 1.843 9.526-1.088a9.74 9.74 0 0 0 .584-.643c.043-.292.205-.66.489-1.106a1.848 1.848 0 0 1-.537.176c-.144.265-.37.55-.676.855-.354.335-.607.554-.76.656a.795.795 0 0 1-.437.152c-.35 0-.514-.308-.494-.924-.22.316-.425.549-.612.7a.914.914 0 0 1-.578.224c-.194 0-.36-.09-.496-.273a1.03 1.03 0 0 1-.193-.507 4.016 4.016 0 0 1-.726.583c-.224.132-.47.197-.74.197-.3 0-.543-.096-.727-.288a.978.978 0 0 1-.257-.524v.004c-.3.276-.564.48-.79.611a1.295 1.295 0 0 1-.649.197.693.693 0 0 1-.571-.275c-.145-.183-.218-.43-.218-.739 0-.464.101-1.02.302-1.67.201-.65.445-1.25.733-1.797l.842-.312a.21.21 0 0 1 .06-.013c.063 0 .116.047.157.14.04.095.061.221.061.38 0 .451-.104.888-.312 1.31-.207.422-.532.873-.974 1.352-.018.23-.027.388-.027.474 0 .193.036.345.106.458.071.113.165.169.282.169a.71.71 0 0 0 .382-.13c.132-.084.333-.26.602-.523.028-.418.187-.798.482-1.142.324-.38.685-.569 1.08-.569.206 0 .37.054.494.16a.524.524 0 0 1 .186.417c0 .458-.486.829-1.459 1.114.088.43.32.646.693.646a.807.807 0 0 0 .417-.117c.129-.076.321-.243.575-.497.032-.252.118-.495.259-.728.182-.3.416-.544.701-.73.285-.185.537-.278.756-.278.276 0 .47.127.58.381l.677-.374h.186l-.292.971c-.15.488-.226.823-.226 1.004 0 .19.067.285.202.285.086 0 .181-.045.285-.137.104-.092.25-.232.437-.42v.001c.143-.155.274-.32.392-.494-.19-.084-.285-.21-.285-.375 0-.17.058-.352.174-.545.116-.194.275-.29.479-.29.172 0 .258.088.258.265 0 .139-.05.338-.149.596.367-.04.687-.32.961-.842l.228-.01c1.059-2.438.828-5.075-.83-6.732-1.019-1.02-2.408-1.5-3.895-1.471zm4.725 8.203a8.938 8.938 0 0 1-1.333 2.151 1.09 1.09 0 0 0-.012.147c0 .168.047.309.14.423.092.113.206.17.34.17.296 0 .714-.264 1.254-.787-.001.04-.003.08-.003.121 0 .146.012.368.036.666l.733-.172c0-.2.003-.357.01-.474.01-.157.033-.33.066-.517.02-.11.07-.216.152-.315l.186-.216a5.276 5.276 0 0 1 .378-.397c.062-.055.116-.099.162-.13a.26.26 0 0 1 .123-.046c.055 0 .083.035.083.106 0 .07-.052.236-.156.497-.194.486-.292.848-.292 1.084 0 .175.046.314.136.418a.45.45 0 0 0 .358.155c.365 0 .803-.269 1.313-.808v-.381c-.361.426-.623.64-.784.64-.109 0-.163-.067-.163-.2 0-.1.065-.316.195-.65.19-.486.285-.836.285-1.048a.464.464 0 0 0-.112-.319.36.36 0 0 0-.282-.127c-.165 0-.354.077-.567.233-.213.156-.5.436-.863.84.053-.262.165-.622.335-1.08l-.809.156a6.54 6.54 0 0 0-.399 1.074c-.04.156-.07.316-.092.48a7.447 7.447 0 0 1-.49.45.38.38 0 0 1-.229.08.208.208 0 0 1-.174-.082.352.352 0 0 1-.064-.222c0-.1.019-.214.056-.343.038-.13.12-.373.249-.731l.308-.849zm-17.21-2.927c-.863-.016-1.67.263-2.261.854-1.352 1.352-1.07 3.827.631 5.527 1.7 1.701 4.95 1.21 5.527.632.467-.466 1.07-3.827-.631-5.527-.957-.957-2.158-1.465-3.267-1.486zm12.285.358h.166v.21H15.4zm.427 0h.166v.865l.46-.455h.195l-.364.362.428.684h-.198l-.357-.575-.164.166v.41h-.166zm1.016 0h.166v.21h-.166zm.481.122h.166v.288h.172v.135h-.172v.717c0 .037.006.062.02.075.012.013.037.02.074.02a.23.23 0 0 0 .078-.01v.141a.802.802 0 0 1-.136.014.23.23 0 0 1-.15-.043.15.15 0 0 1-.052-.123v-.79h-.141v-.136h.141zm-3.562.258c.081 0 .15.012.207.038.057.024.1.061.13.11s.045.106.045.173h-.176c-.006-.111-.075-.167-.208-.167a.285.285 0 0 0-.164.041.134.134 0 0 0-.06.117c0 .035.015.065.045.088.03.024.08.044.15.06l.16.039a.47.47 0 0 1 .224.105c.047.046.07.108.07.186a.3.3 0 0 1-.052.175.327.327 0 0 1-.152.116.585.585 0 0 1-.226.041c-.136 0-.24-.03-.309-.088-.069-.059-.105-.149-.109-.269h.176c.004.037.01.065.017.084a.166.166 0 0 0 .034.054c.044.043.112.065.204.065a.31.31 0 0 0 .177-.045.139.139 0 0 0 .067-.119.116.116 0 0 0-.038-.09.287.287 0 0 0-.124-.055l-.156-.038a1.248 1.248 0 0 1-.159-.05.359.359 0 0 1-.098-.061.22.22 0 0 1-.058-.083.32.32 0 0 1-.016-.108c0-.096.036-.174.109-.232a.45.45 0 0 1 .29-.087zm1.035 0a.46.46 0 0 1 .202.043.351.351 0 0 1 .187.212.577.577 0 0 1 .023.126h-.168a.256.256 0 0 0-.078-.168.242.242 0 0 0-.17-.06.248.248 0 0 0-.155.05.306.306 0 0 0-.1.144.662.662 0 0 0-.034.224.58.58 0 0 0 .035.214.299.299 0 0 0 .101.135.261.261 0 0 0 .157.048c.142 0 .227-.084.256-.252h.167a.519.519 0 0 1-.065.22.35.35 0 0 1-.146.138.464.464 0 0 1-.216.048.448.448 0 0 1-.246-.066.441.441 0 0 1-.161-.192.703.703 0 0 1-.057-.293c0-.085.01-.163.032-.233a.522.522 0 0 1 .095-.182.403.403 0 0 1 .15-.117.453.453 0 0 1 .191-.04zm.603.03h.166v1.046H15.4zm1.443 0h.166v1.046h-.166zm-5.05.618c-.08 0-.2.204-.356.611-.155.407-.308.977-.459 1.71.281-.312.509-.662.683-1.05.175-.387.262-.72.262-.999a.455.455 0 0 0-.036-.197c-.025-.05-.056-.075-.093-.075zm4.662 1.797c-.221 0-.431.188-.629.563-.197.376-.296.722-.296 1.038 0 .12.029.216.088.29a.273.273 0 0 0 .223.111c.221 0 .43-.188.625-.565.196-.377.294-.725.294-1.043a.457.457 0 0 0-.083-.29.269.269 0 0 0-.222-.104zm-2.848.007c-.146 0-.285.11-.417.333-.133.222-.2.51-.2.866.566-.159.849-.452.849-.881 0-.212-.077-.318-.232-.318Z"/></symbol></svg>
     <p class="board-hint reveal-up">Pick a highlighted tool to see where I used it.</p>
-    <div class="tool-board">
-      <section class="tool-group glass reveal-scale" aria-label="Robotics">
+    <div class="tool-board" data-stagger>
+      <section class="tool-group glass" aria-label="Robotics">
         <h3>Robotics</h3>
         <ul>
           <li><button type="button" class="tool" aria-pressed="false" data-used="SO-ARM101 arm, in progress~ongoing.html"><svg aria-hidden="true"><use href="#i-ros"/></svg>ROS 2</button></li>
@@ -275,7 +288,7 @@
           <li><span class="tool"><svg aria-hidden="true"><use href="#i-mitsubishi"/></svg>RT ToolBox3</span></li>
         </ul>
       </section>
-      <section class="tool-group glass reveal-scale" aria-label="Programming">
+      <section class="tool-group glass" aria-label="Programming">
         <h3>Programming</h3>
         <ul>
           <li><button type="button" class="tool" aria-pressed="false" data-used="Robot Cell~#robot-cell|Stock Platform~#stock|Leaf Disease Detection~#leaf"><svg aria-hidden="true"><use href="#i-python"/></svg>Python</button></li>
@@ -287,7 +300,7 @@
           <li><span class="tool"><svg aria-hidden="true"><use href="#i-git"/></svg>Git</span></li>
         </ul>
       </section>
-      <section class="tool-group glass reveal-scale" aria-label="Control">
+      <section class="tool-group glass" aria-label="Control">
         <h3>Control</h3>
         <ul>
           <li><button type="button" class="tool" aria-pressed="false" data-used="Manipulator Control~#manipulator">MATLAB</button></li>
@@ -298,7 +311,7 @@
           <li><span class="tool">Hydraulics</span></li>
         </ul>
       </section>
-      <section class="tool-group glass reveal-scale" aria-label="Mechanical">
+      <section class="tool-group glass" aria-label="Mechanical">
         <h3>Mechanical</h3>
         <ul>
           <li><button type="button" class="tool" aria-pressed="false" data-used="Crop-Spraying Vehicle~#crop-vehicle|Diesel Engine~#engine"><svg aria-hidden="true"><use href="#i-autodesk"/></svg>Fusion 360</button></li>
@@ -308,7 +321,7 @@
           <li><span class="tool">Design for manufacture</span></li>
         </ul>
       </section>
-      <section class="tool-group glass reveal-scale" aria-label="Embedded">
+      <section class="tool-group glass" aria-label="Embedded">
         <h3>Embedded</h3>
         <ul>
           <li><button type="button" class="tool" aria-pressed="false" data-used="Line-Following Robot~coursework.html"><svg aria-hidden="true"><use href="#i-arduino"/></svg>Arduino</button></li>
@@ -418,7 +431,7 @@
   <!-- CONTACT -->
   <section id="contact" class="section">
     <div class="spline-wrapper contact-spline">
-      <spline-viewer url="https://prod.spline.design/PF4YxgFtNMm39xbV/scene.splinecode" events-target="global" loading="eager"></spline-viewer>
+      <iframe id="contact-robot" class="scene" title="3D contact robot" sandbox="allow-scripts" tabindex="-1" data-scene="https://prod.spline.design/PF4YxgFtNMm39xbV/scene.splinecode"></iframe>
     </div>
     <div class="section-header reveal-up">
       <span class="section-tag">05 — Contact</span>

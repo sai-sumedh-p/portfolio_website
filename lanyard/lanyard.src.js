@@ -4,12 +4,11 @@
      esbuild lanyard.src.js --bundle --minify --format=esm --outfile=lanyard.min.js */
 import {
   AmbientLight, BufferAttribute, BufferGeometry, CatmullRomCurve3, DirectionalLight, DoubleSide,
-  Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PerspectiveCamera, PMREMGenerator, Quaternion, RepeatWrapping, Scene, SRGBColorSpace,
+  Group, Matrix4, Mesh, MeshBasicMaterial, MeshLambertMaterial, MeshPhongMaterial,
+  PerspectiveCamera, Quaternion, RepeatWrapping, Scene, SRGBColorSpace,
   TextureLoader, Vector3, WebGLRenderer
 } from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 const LINKS = 9;            // rope segments
 const GRAVITY = 2600;       // px / s²
@@ -25,6 +24,7 @@ export async function mountLanyard(stage) {
   const handle = stage.querySelector('.lanyard-handle');
 
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
+  renderer.debug.checkShaderErrors = false; // checking makes the page wait for the graphics card
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 
   const textures = new TextureLoader();
@@ -40,10 +40,7 @@ export async function mountLanyard(stage) {
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(20, 1, 10, 10000);
-  const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.35;
-  scene.add(new AmbientLight(0xffffff, 1));
+  scene.add(new AmbientLight(0xffffff, 1.5));
   const key = new DirectionalLight(0xffffff, 0.9);
   key.position.set(-300, 400, 900);
   scene.add(key);
@@ -51,9 +48,9 @@ export async function mountLanyard(stage) {
   // ---- card ----
   const card = new Group();
   const geometry = name => gltf.scene.getObjectByName(name).geometry;
-  const metal = new MeshStandardMaterial({ color: 0x9aa0b5, metalness: 1, roughness: 0.3, side: DoubleSide });
+  const metal = new MeshPhongMaterial({ color: 0x6f7488, specular: 0xb8bed2, shininess: 45, side: DoubleSide });
   card.add(
-    new Mesh(geometry('card'), new MeshStandardMaterial({ map: art, roughness: 0.45, metalness: 0, side: DoubleSide })),
+    new Mesh(geometry('card'), new MeshLambertMaterial({ map: art, side: DoubleSide })),
     new Mesh(geometry('clip'), metal),
     new Mesh(geometry('clamp'), metal)
   );
@@ -223,9 +220,10 @@ export async function mountLanyard(stage) {
     still = !moving;
     frame = requestAnimationFrame(tick);
   };
-  new ResizeObserver(() => { layout(); if (W && H) draw(); }).observe(stage);
   layout();
+  await renderer.compileAsync(scene, camera); // prepared in the background, so the page never freezes
   draw();
+  new ResizeObserver(() => { layout(); if (W && H) draw(); }).observe(stage);
   new IntersectionObserver(([e]) => {
     cancelAnimationFrame(frame);
     if (e.isIntersecting) { last = performance.now(); frame = requestAnimationFrame(tick); }

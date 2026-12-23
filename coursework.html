@@ -4,116 +4,129 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coursework and Labs — Sai Sumedh P</title>
-  <meta name="description" content="End-semester projects and lab work by Sai Sumedh P.">
+  <title>Coursework and Labs, Sai Sumedh P</title>
+  <meta name="description" content="End-semester projects and lab work by subject, with a PID controller and a robot arm to try.">
+  <meta property="og:title" content="Coursework and Labs, Sai Sumedh P">
+  <meta property="og:description" content="End-semester projects and lab work by subject, with a PID controller and a robot arm to try.">
+  <meta property="og:image" content="https://sai-sumedh-p.github.io/website/media/share.jpg">
+  <meta name="theme-color" content="#000000">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
 </head>
 
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
   <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
   <nav id="main-nav" aria-label="Main">
-    <a href="index.html" class="nav-logo">SSP<span class="accent">.</span></a>
+    <a href="index.html#hero" class="nav-logo" aria-label="Sai Sumedh P, home">SSP<span class="accent">.</span></a>
     <button id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
     <ul id="nav-links">
-      <li><a href="index.html#projects">Projects</a></li>
-      <li><a href="ongoing.html">Ongoing</a></li>
-      <li><a href="coursework.html">Coursework</a></li>
-      <li><a href="index.html#contact" class="nav-cta">Contact</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#projects" aria-current="page">Projects</a></li>
+      <li><a href="index.html#skills">Skills</a></li>
+      <li><a href="index.html#experience">Experience</a></li>
+      <li><a href="photos.html">Photos</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+      <li><a href="Sai_Sumedh_P_Resume.pdf" target="_blank" class="nav-cta">Resume</a></li>
     </ul>
   </nav>
 
-  <main class="section page" id="main">
+  <main class="page" id="main">
     <div class="ambient-glow ambient-glow-1"></div>
-    <div class="section-grid"></div>
-    <a href="index.html#projects" class="back-link">← Back to projects</a>
-    <div class="section-header">
+    <header class="page-head section-header">
+      <span class="section-tag">Coursework</span>
       <h1>Coursework &amp; Labs</h1>
-      <p class="page-intro">End-semester projects and lab work from my B.Tech in Automation and Robotics Engineering.</p>
-    </div>
-    <h2 class="page-heading">End-semester projects</h2>
-    <div class="card-grid">
-      <article class="project-card glass reveal-scale">
-        <div class="card-body">
-          <span class="project-meta">Data Science</span>
-          <h3>Stock Market Analysis Platform</h3>
-          <p>A team of five compared ML models on a large dataset and deployed the final one as a self-updating website.</p>
-          <ul class="tags"><li>Python</li><li>Pandas</li><li>scikit-learn</li></ul>
-          <div class="card-links"><a href="https://sai-sumedh-p.github.io/data-science-end-sem-project/" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">Live site</a><a href="https://github.com/sai-sumedh-p/data-science-end-sem-project" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">GitHub</a></div>
+      <p class="page-intro reveal-up">What I studied, what I built for it, and two of the ideas you can try yourself.</p>
+    </header>
+
+    <section class="demo-panel glass reveal-up" aria-labelledby="pid-title">
+      <div class="demo-stage"><canvas id="pid-demo" role="img" aria-label="A robot following a curved line, with a graph of its error"></canvas></div>
+      <div class="demo-side">
+        <span class="project-meta">Control Systems</span>
+        <h2 id="pid-title">Tune the line follower</h2>
+        <p>The robot steers with a PID controller. Change the gains and watch it wobble, lag or settle.</p>
+        <div class="sliders">
+          <label>P <span>reacts to the error</span><input type="range" id="pid-p" min="0" max="10" step="0.1" value="4"><output for="pid-p">4.0</output></label>
+          <label>I <span>removes a steady offset</span><input type="range" id="pid-i" min="0" max="10" step="0.1" value="1"><output for="pid-i">1.0</output></label>
+          <label>D <span>calms the wobble</span><input type="range" id="pid-d" min="0" max="10" step="0.1" value="5"><output for="pid-d">5.0</output></label>
         </div>
-      </article>
-      <article class="project-card glass reveal-scale">
-        <div class="card-body">
-          <span class="project-meta">Additive Manufacturing</span>
-          <h3>Centrifugal Spraying System</h3>
-          <p>Designed the crop-spraying vehicle&#x27;s spraying mechanism from scratch and 3D printed a working prototype.</p>
-          <ul class="tags"><li>Fusion 360</li><li>3D Printing</li></ul>
-        </div>
-      </article>
-      <article class="project-card glass reveal-scale">
-        <div class="card-body">
-          <span class="project-meta">Control Systems</span>
-          <h3>Line-Following Robot</h3>
-          <p>Built a line follower with closed-loop PID control on Arduino and tuned its gains to reduce tracking error.</p>
-          <ul class="tags"><li>Arduino</li><li>PID</li><li>Sensors</li></ul>
-        </div>
-      </article>
-      <article class="project-card glass reveal-scale">
-        <div class="card-body">
-          <span class="project-meta">Python</span>
-          <h3>Crop Leaf Disease Detection</h3>
-          <p>A web tool that classifies leaf disease from plant images and recommends treatment.</p>
-          <ul class="tags"><li>Python</li><li>OpenCV</li></ul>
-        </div>
-      </article>
-      <article class="project-card glass reveal-scale">
-        <div class="card-body">
-          <span class="project-meta">Computer Aided Drafting</span>
-          <h3>Diesel Engine Reverse Engineering</h3>
-          <p>Measured a real Tata 207 piston–crank assembly and rebuilt it as an animated CAD model.</p>
-          <ul class="tags"><li>AutoCAD</li><li>Fusion 360</li></ul>
-        </div>
-      </article>
-    </div>
-    <h2 class="page-heading">Labs</h2>
-    <div class="card-grid">
-      <article class="project-card glass large reveal-scale">
-        <div class="card-body">
-          <span class="project-meta">Robotics lab</span>
-          <h3>Robot Kinematics</h3>
-          <ul class="project-points">
-            <li>Work envelope of a 2-link arm</li>
-            <li>Inverse kinematics of a 2-link arm</li>
-            <li>Forward kinematics of a 3-link arm</li>
-            <li>A 3-link arm following a line and a circle</li>
-          </ul>
-          <ul class="tags"><li>MATLAB</li><li>Robotics System Toolbox</li></ul>
-          <div class="card-links"><a href="https://github.com/sai-sumedh-p/embedded/tree/main/robotics" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">Code</a></div>
-        </div>
-      </article>
-      <article class="project-card glass large reveal-scale">
-        <div class="card-body">
-          <span class="project-meta">Robotics lab</span>
-          <h3>Robot Dynamics and Control</h3>
-          <ul class="project-points">
-            <li>Polynomial and trapezoidal trajectories</li>
-            <li>Robot dynamics with Robotics System Toolbox</li>
-            <li>Open-loop, PID and computed-torque control</li>
-          </ul>
-          <ul class="tags"><li>MATLAB</li><li>Simulink</li></ul>
-          <div class="card-links"><a href="https://github.com/sai-sumedh-p/embedded/tree/main/robotics" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">Code</a></div>
-        </div>
-      </article>
-    </div>
+        <p class="pid-status" id="pid-status" role="status">On the line</p>
+        <div class="presets"><button type="button" class="tool" data-pid="9,0,0.4">Too aggressive</button><button type="button" class="tool" data-pid="0.5,0,1.5">Too slow</button><button type="button" class="tool" data-pid="4,1,5">Well tuned</button></div>
+        <p class="fine">A simulation of the idea, not a recording of my robot.</p>
+      </div>
+    </section>
+
+    <section class="block-section" aria-labelledby="proj-title">
+      <h2 id="proj-title" class="reveal-up">End-semester projects</h2>
+      <ol class="entries" data-stagger>
+        <li class="entry">
+          <span class="entry-subject">Control Systems</span>
+          <div><h3>Line-Following Robot</h3><p>Closed-loop PID control on Arduino, with gains tuned to cut tracking error.</p><ul class="tags"><li>Arduino</li><li>PID</li><li>Sensors</li></ul></div>
+          <div class="entry-links"></div>
+        </li>
+        <li class="entry">
+          <span class="entry-subject">Data Science</span>
+          <div><h3>Stock Market Analysis Platform</h3><p>Compared ML models on a large dataset and deployed the final one as a self-updating website. Team of 5.</p><ul class="tags"><li>Python</li><li>Pandas</li><li>scikit-learn</li></ul></div>
+          <div class="entry-links"><a href="https://sai-sumedh-p.github.io/data-science-end-sem-project/" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">Open live site</a><a href="https://github.com/sai-sumedh-p/data-science-end-sem-project" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">View code</a></div>
+        </li>
+        <li class="entry">
+          <span class="entry-subject">Additive Manufacturing</span>
+          <div><h3>Centrifugal Spraying System</h3><p>Designed the crop-spraying vehicle&#8217;s sprayer from scratch and 3D printed a working prototype.</p><ul class="tags"><li>Fusion 360</li><li>3D printing</li></ul></div>
+          <div class="entry-links"></div>
+        </li>
+        <li class="entry">
+          <span class="entry-subject">Python</span>
+          <div><h3>Crop Leaf Disease Detection</h3><p>A web tool that classifies leaf disease from plant images and recommends treatment.</p><ul class="tags"><li>Python</li><li>OpenCV</li></ul></div>
+          <div class="entry-links"></div>
+        </li>
+        <li class="entry">
+          <span class="entry-subject">Computer Aided Drafting</span>
+          <div><h3>Diesel Engine Reverse Engineering</h3><p>Measured a real Tata 207 piston and crank assembly and rebuilt it as an animated CAD model.</p><ul class="tags"><li>AutoCAD</li><li>Fusion 360</li></ul></div>
+          <div class="entry-links"></div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="demo-panel flip glass reveal-up" aria-labelledby="ik-title">
+      <div class="demo-stage"><svg id="ik-demo" viewBox="0 0 640 400" role="application" aria-label="Two-link arm. Drag the target, or use the arrow keys, to move it." tabindex="0"></svg></div>
+      <div class="demo-side">
+        <span class="project-meta">Robotics lab, inverse kinematics</span>
+        <h2 id="ik-title">Two answers to one question</h2>
+        <p>Drag the target. A two-link arm can usually reach it in two ways, elbow up or elbow down.</p>
+        <dl class="readout"><div><dt>Joint 1</dt><dd id="ik-a1">0&deg;</dd></div><div><dt>Joint 2</dt><dd id="ik-a2">0&deg;</dd></div></dl>
+        <button type="button" class="magnetic-btn small" id="ik-flip" aria-pressed="false">Flip the elbow</button>
+        <p class="pid-status" id="ik-status" role="status">In reach</p>
+      </div>
+    </section>
+
+    <section class="block-section" aria-labelledby="lab-title">
+      <h2 id="lab-title" class="reveal-up">Robotics &amp; Control lab</h2>
+      <div class="labs" data-stagger>
+        <div class="glass lab"><h3>Kinematics</h3><ul><li>Work envelope of a 2-link arm</li><li>Inverse kinematics of a 2-link arm</li><li>Forward kinematics of a 3-link arm</li><li>A 3-link arm following a line and a circle</li></ul></div>
+        <div class="glass lab"><h3>Dynamics</h3><ul><li>Importing a robot as a rigid-body tree</li><li>Forward and inverse kinematics with the toolbox</li><li>Forward and inverse dynamics</li></ul></div>
+        <div class="glass lab"><h3>Control</h3><ul><li>Polynomial trajectories</li><li>Trapezoidal velocity profiles</li><li>Open-loop, PID and computed-torque control</li></ul></div>
+      </div>
+      <div class="lab-foot reveal-up"><ul class="tags"><li>MATLAB</li><li>Simulink</li><li>Robotics System Toolbox</li></ul><a href="https://github.com/sai-sumedh-p/embedded/tree/main/robotics" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">View lab code</a></div>
+    </section>
+
+    <section class="block-section" aria-labelledby="sub-title">
+      <h2 id="sub-title" class="reveal-up">Subjects</h2>
+      <div class="subjects reveal-up">
+        <h3>Studied</h3>
+        <ul class="tags"><li>Robot Kinematics</li><li>Robot Dynamics</li><li>Robotics and Control</li><li>Control Systems</li><li>Embedded Systems</li><li>Sensors and Signal Processing</li><li>Design of Machine Elements</li><li>Additive Manufacturing</li></ul>
+        <h3>Studying now</h3>
+        <ul class="tags"><li>ROS 2</li><li>Machine Learning</li><li>Real-Time Operating Systems</li><li>Industrial Process Automation (PLC, SCADA)</li></ul>
+      </div>
+    </section>
   </main>
 
-
   <script src="main.js"></script>
+  <script src="lab.js"></script>
 </body>
 
 </html>

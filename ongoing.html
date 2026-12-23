@@ -4,57 +4,106 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Ongoing Projects — Sai Sumedh P</title>
-  <meta name="description" content="Projects Sai Sumedh P is building right now.">
+  <title>Ongoing Projects, Sai Sumedh P</title>
+  <meta name="description" content="A vision-guided SO-ARM101 robot arm built with ROS 2, MoveIt 2 and Isaac Sim.">
+  <meta property="og:title" content="Ongoing Projects, Sai Sumedh P">
+  <meta property="og:description" content="A vision-guided SO-ARM101 robot arm built with ROS 2, MoveIt 2 and Isaac Sim.">
+  <meta property="og:image" content="https://sai-sumedh-p.github.io/website/media/share.jpg">
+  <meta name="theme-color" content="#000000">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="pages.css">
 </head>
 
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
   <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
   <nav id="main-nav" aria-label="Main">
-    <a href="index.html" class="nav-logo">SSP<span class="accent">.</span></a>
+    <a href="index.html#hero" class="nav-logo" aria-label="Sai Sumedh P, home">SSP<span class="accent">.</span></a>
     <button id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
     <ul id="nav-links">
-      <li><a href="index.html#projects">Projects</a></li>
-      <li><a href="ongoing.html">Ongoing</a></li>
-      <li><a href="coursework.html">Coursework</a></li>
-      <li><a href="index.html#contact" class="nav-cta">Contact</a></li>
+      <li><a href="index.html#about">About</a></li>
+      <li><a href="index.html#projects" aria-current="page">Projects</a></li>
+      <li><a href="index.html#skills">Skills</a></li>
+      <li><a href="index.html#experience">Experience</a></li>
+      <li><a href="photos.html">Photos</a></li>
+      <li><a href="index.html#contact">Contact</a></li>
+      <li><a href="Sai_Sumedh_P_Resume.pdf" target="_blank" class="nav-cta">Resume</a></li>
     </ul>
   </nav>
 
-  <main class="section page" id="main">
+  <main class="page" id="main">
     <div class="ambient-glow ambient-glow-1"></div>
-    <div class="section-grid"></div>
-    <a href="index.html#projects" class="back-link">← Back to projects</a>
-    <div class="section-header">
-      <h1>Ongoing Projects</h1>
-      <p class="page-intro">Work in progress. Plans and unfinished parts are labelled as such.</p>
-    </div>
-    <div class="card-grid">
-      <article class="project-card glass large reveal-scale">
-        <div class="card-body">
-          <span class="project-meta">Team of 4 · Due March 2027</span>
-          <h2 class="card-title">Vision-Guided SO-ARM101 Robot Arm</h2>
-          <ul class="project-points">
-            <li>A 3D-printed 6-DOF arm that will pick, sort and organize tabletop objects without hard-coded positions.</li>
-            <li>Planned to combine imitation learning (ACT), a vision-language-action model (SmolVLA) and a YOLO baseline.</li>
-            <li>Simulated in NVIDIA Isaac Sim, with ROS 2 and MoveIt 2 controlling the real arm.</li>
-          </ul>
-          <ul class="tags"><li>ROS 2</li><li>MoveIt 2</li><li>Isaac Sim</li><li>LeRobot</li><li>YOLO</li></ul>
-          <div class="card-links"><a href="https://github.com/sai-sumedh-p/so101-vla-ros2" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">GitHub</a></div>
-        </div>
-      </article>
-    </div>
+    <header class="page-head section-header">
+      <span class="section-tag">In progress</span>
+      <h1>What I&#8217;m Building Now</h1>
+      <p class="page-intro reveal-up">A robot arm that will look at a table, decide what to pick up, and do it without being told any positions.</p>
+    </header>
+
+    <section class="bench glass reveal-up" aria-labelledby="bench-title">
+      <div class="bench-text">
+        <span class="project-meta">Team of 4 &middot; Final review March 2027</span>
+        <h2 id="bench-title">Vision-Guided SO-ARM101</h2>
+        <p>We are building a 3D-printed 6-DOF arm to pick, sort and organize tabletop objects, trained by showing it how.</p>
+        <ul class="tags"><li>ROS 2</li><li>MoveIt 2</li><li>Isaac Sim</li><li>LeRobot</li><li>YOLO</li></ul>
+        <div class="card-links"><a href="https://github.com/sai-sumedh-p/so101-vla-ros2" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">View on GitHub</a></div>
+      </div>
+      <div class="bench-demo">
+        <svg id="arm-demo" viewBox="0 0 760 430" role="application" aria-label="Robot arm demo. Click the table, or use the left and right arrow keys, to choose where the block goes." tabindex="0"></svg>
+        <p class="demo-hint"><strong>Click anywhere on the table.</strong> The arm works out its own joint angles and moves the block there.</p>
+        <dl class="readout"><div><dt>Shoulder</dt><dd id="arm-a1">0&deg;</dd></div><div><dt>Elbow</dt><dd id="arm-a2">0&deg;</dd></div><div><dt>Wrist</dt><dd id="arm-a3">0&deg;</dd></div></dl>
+        <p class="fine">A simplified side view with three joints. The real arm has six.</p>
+      </div>
+    </section>
+
+    <section class="block-section" aria-labelledby="flow-title">
+      <h2 id="flow-title" class="reveal-up">From camera to motion</h2>
+      <ol class="flow" data-stagger>
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16h7l4-5h10l4 5h7v20H8Z"/><circle cx="24" cy="25" r="7"/></svg>
+          <h3>See</h3>
+          <strong>Two USB cameras</strong>
+          <p>One looks down at the table, one rides on the wrist.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="4"/><circle cx="12" cy="34" r="4"/><circle cx="36" cy="24" r="4"/><circle cx="24" cy="24" r="4"/><path d="M15 16l6 6M15 32l6-6M28 24h4"/></svg>
+          <h3>Decide</h3>
+          <strong>ACT and SmolVLA</strong>
+          <p>Policies learned from demonstrations, next to a YOLO baseline.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="36" r="4"/><circle cx="38" cy="12" r="4"/><path d="M14 36h8c8 0 2-24 12-24" stroke-dasharray="4 4"/></svg>
+          <h3>Plan</h3>
+          <strong>ROS 2 and MoveIt 2</strong>
+          <p>Turns a decision into a safe path for every joint.</p>
+        </li>
+        <li>
+          <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 40V26L24 10l12 9"/><path d="M6 40h20M32 24l8-2"/><circle cx="12" cy="26" r="3"/><circle cx="24" cy="10" r="3"/></svg>
+          <h3>Move</h3>
+          <strong>Six STS3215 servos</strong>
+          <p>Drive the 3D-printed arm through ros2_control.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="block-section" aria-labelledby="road-title">
+      <h2 id="road-title" class="reveal-up">The plan</h2>
+      <ol class="road" data-stagger>
+        <li class="done"><span class="when">Done</span><h3>Groundwork</h3><p>Repository and system architecture</p></li>
+        <li><span class="when">18 Dec 2026</span><h3>Review 1</h3><p>Arm description, MoveIt 2, simulated twin and the 3D-printed arm</p></li>
+        <li><span class="when">12 Feb 2027</span><h3>Review 2</h3><p>ros2_control on the real arm, YOLO baseline and a first policy moved from simulation</p></li>
+        <li><span class="when">15 Mar 2027</span><h3>Final</h3><p>The full arm working on its own, with measured results</p></li>
+      </ol>
+      <p class="fine">Dates are the project&#8217;s review schedule. The arm is practised in NVIDIA Isaac Sim first, with MuJoCo as a backup.</p>
+    </section>
   </main>
 
-
   <script src="main.js"></script>
+  <script src="lab.js"></script>
 </body>
 
 </html>

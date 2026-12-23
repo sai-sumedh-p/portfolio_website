@@ -93,22 +93,103 @@
     }
     setTimeout(type, 70 + Math.random() * 40);
   }
-  setTimeout(type, 600);
+  // wait for the loading screen, where there is one
+  if (document.getElementById('loader')) addEventListener('landed', function () { setTimeout(type, 900); });
+  else setTimeout(type, 600);
 })();
 
 // ========== SCROLL REVEALS ==========
-var revealEls = document.querySelectorAll('.reveal-up,.reveal-left,.reveal-right,.reveal-scale');
-// First hide them via JS (so they're visible if JS fails)
-revealEls.forEach(function (el) { el.classList.add('hidden-anim'); });
-var revealObserver = new IntersectionObserver(function (entries) {
-  entries.forEach(function (e) {
-    if (e.isIntersecting) {
-      e.target.classList.add('visible');
-      revealObserver.unobserve(e.target);
-    }
+// Everything slides in once as it reaches the screen. Groups come in one after another.
+(function initReveals() {
+  var FROM = { 'reveal-left': ['-90px', '0px'], 'reveal-right': ['90px', '0px'], 'reveal-up': ['0px', '48px'], 'reveal-scale': ['0px', '64px'] };
+  var items = [];
+  function add(el, x, y, delay) {
+    el.style.setProperty('--rx', x);
+    el.style.setProperty('--ry', y);
+    if (delay) el.style.setProperty('--rd', delay + 'ms');
+    el.classList.add('rv');
+    items.push(el);
+  }
+
+  // Titles rise word by word from behind an edge
+  document.querySelectorAll('.section-header h1, .section-header h2').forEach(function (title) {
+    title.setAttribute('aria-label', title.textContent);
+    title.replaceChildren.apply(title, title.textContent.split(' ').flatMap(function (word, i) {
+      var box = document.createElement('span'), inner = document.createElement('span');
+      box.className = 'word';
+      box.setAttribute('aria-hidden', 'true');
+      inner.textContent = word;
+      inner.style.setProperty('--rd', i * 90 + 'ms');
+      box.append(inner);
+      return i ? [' ', box] : [box];
+    }));
+    title.classList.add('rv-title');
+    items.push(title);
   });
-}, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
-revealEls.forEach(function (el) { revealObserver.observe(el); });
+  document.querySelectorAll('.section-header').forEach(function (h) { h.classList.remove('reveal-up'); });
+
+  Object.keys(FROM).forEach(function (name) {
+    document.querySelectorAll('.' + name).forEach(function (el) { add(el, FROM[name][0], FROM[name][1]); });
+  });
+  document.querySelectorAll('[data-stagger]').forEach(function (group) {
+    Array.prototype.forEach.call(group.children, function (el, i) { add(el, '0px', '36px', Math.min(i, 8) * 70); });
+  });
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var passed = e.boundingClientRect.bottom < 0; // jumped past it, so don't leave it hidden
+      if (!e.isIntersecting && !passed) return;
+      observer.unobserve(e.target);
+      if (passed) { e.target.classList.remove('rv', 'rv-title'); return; }
+      show(e.target);
+    });
+  }, { rootMargin: '0px 0px -9% 0px' });
+  items.forEach(function (el) { observer.observe(el); });
+  function show(el) {
+    el.classList.add('in');
+    // Clean up afterwards, so hover and tilt effects are not slowed by the reveal
+    if (el.classList.contains('rv')) setTimeout(function () { el.classList.remove('rv', 'in'); }, 1700);
+  }
+  // The last things on the page may never rise above that line, so show them at the very end
+  addEventListener('scroll', function atEnd() {
+    if (innerHeight + scrollY < document.documentElement.scrollHeight - 40) return;
+    removeEventListener('scroll', atEnd);
+    document.querySelectorAll('.rv:not(.in)').forEach(function (el) { observer.unobserve(el); show(el); });
+  }, { passive: true });
+
+  // The introduction lights up word by word while scrolling (see .lit in style.css)
+  document.querySelectorAll('.bio-text').forEach(function (p) {
+    (function split(node) {
+      Array.prototype.slice.call(node.childNodes).forEach(function (n) {
+        if (n.nodeType === 1) return split(n);
+        var parts = n.textContent.split(/(\s+)/).filter(Boolean).map(function (t) {
+          if (!t.trim()) return ' ';
+          var s = document.createElement('span');
+          s.className = 'lit';
+          s.textContent = t;
+          return s;
+        });
+        n.replaceWith.apply(n, parts);
+      });
+    })(p);
+    var words = p.querySelectorAll('.lit');
+    words.forEach(function (w, i) { w.style.setProperty('--w', (i / words.length).toFixed(3)); });
+  });
+})();
+
+// ========== WHERE YOU ARE ==========
+(function initScrollSpy() {
+  var links = {};
+  document.querySelectorAll('#nav-links a[href^="#"]').forEach(function (a) { links[a.hash.slice(1)] = a; });
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (!links[e.target.id]) return;
+      if (e.isIntersecting) links[e.target.id].setAttribute('aria-current', 'true');
+      else links[e.target.id].removeAttribute('aria-current');
+    });
+  }, { rootMargin: '-45% 0px -54% 0px' });
+  Object.keys(links).forEach(function (id) { observer.observe(document.getElementById(id)); });
+})();
 
 // ========== PROJECT FILTERS ==========
 document.querySelectorAll('.filter-btn').forEach(function (btn) {
@@ -148,7 +229,7 @@ document.getElementById('main-nav').addEventListener('focusout', function (e) {
 
 // ========== TOOL BOARD ==========
 (function initTools() {
-  var tools = document.querySelectorAll('button.tool');
+  var tools = document.querySelectorAll('.tool-board button.tool');
   if (!tools.length) return;
   var list = document.getElementById('tool-projects');
   function show(tool) {
@@ -170,27 +251,32 @@ document.getElementById('main-nav').addEventListener('focusout', function (e) {
 })();
 
 // ========== PROJECT MEDIA ==========
-// Plays only while on screen, so it never slows down the rest of the page
+// Drawings only move while on screen, so they never slow down the rest of the page
 document.querySelectorAll('.case-media').forEach(function (media) {
-  var button = media.querySelector('.media-toggle');
-  var video = media.querySelector('video'), cell = media.querySelector('.robot-cell');
+  var button = media.querySelector('.media-toggle'), cell = media.querySelector('.robot-cell');
   if (cell) startRobotCell(cell);
-  var visible = false, paused = false;
+  var visible = false, paused = false, scrolling = 0;
   function sync() {
-    var play = visible && !paused;
-    if (video) { if (play) video.play().catch(function () {}); else video.pause(); }
-    if (cell) cell.getAnimations({ subtree: true }).forEach(function (a) { if (play) a.play(); else a.pause(); });
+    media.getAnimations({ subtree: true }).forEach(function (a) { if (visible && !paused && !scrolling) a.play(); else a.pause(); });
   }
   button.addEventListener('click', function () {
     paused = !paused;
     button.classList.toggle('paused', paused);
-    button.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + (video ? 'video' : 'animation'));
+    button.setAttribute('aria-label', (paused ? 'Play' : 'Pause') + ' animation');
     sync();
   });
   new IntersectionObserver(function (entries) {
     visible = entries[entries.length - 1].isIntersecting;
     sync();
-  }, { threshold: 0.25 }).observe(media);
+  }, { threshold: 0.2 }).observe(media);
+  // The line drawing is repainted on every frame, so it holds still while the page is moving
+  if (media.querySelector('.art')) addEventListener('scroll', function () {
+    if (!visible && !scrolling) return;
+    var wasScrolling = scrolling;
+    clearTimeout(scrolling);
+    scrolling = setTimeout(function () { scrolling = 0; sync(); }, 140);
+    if (!wasScrolling) sync();
+  }, { passive: true });
 });
 
 // ========== MAGNETIC BUTTONS ==========
@@ -259,93 +345,82 @@ if (contactForm) contactForm.addEventListener('submit', function (e) {
 });
 
 // ========== 3D SCENES ==========
-// Each scene draws once while the loading screen is up. After that, drawing is skipped
-// whenever it is off screen. Don't use Spline's stop()/play() for this: they replay the
-// scene's intro every time it scrolls back into view.
-var scenesReady = Array.prototype.map.call(document.querySelectorAll('spline-viewer'), function (viewer) {
-  var visible = true, warmedUp = false, normalMode = null;
-  function sync() {
-    var app = viewer._spline;
-    if (!warmedUp || !app || !app.renderMode) return;
-    if (!visible && normalMode === null) {
-      normalMode = app.renderMode;
-      app.renderMode = 'manual';
-    } else if (visible && normalMode !== null) {
-      app.renderMode = normalMode;
-      normalMode = null;
-      app.requestRender();
-    }
-  }
-  new IntersectionObserver(function (entries) {
-    visible = entries[entries.length - 1].isIntersecting;
-    sync();
-  }, { rootMargin: '-80px 0px 100px' }).observe(viewer);
-  return new Promise(function (resolve) {
-    viewer.addEventListener('load-complete', function () {
-      // A style rule rather than a one-off change, because the viewer redraws its own markup
-      var css = document.createElement('style');
-      css.textContent = '#logo, a[href*="spline.design"] { display: none !important }';
-      viewer.shadowRoot.append(css);
-      setTimeout(function () { warmedUp = true; sync(); resolve(); }, 900);
-    }, { once: true });
-  });
-});
+// Each robot lives in a sandboxed frame with its own process (see scenes/frame.js), so the page
+// stays smooth while it is built. This side downloads the files, which keeps them cached.
+var loadScene = (function () {
+  var VERSION = '@splinetool/viewer@2.0.259/build/';
+  var HOSTS = ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/']; // the second is a backup
+  var viewerCode;
 
-// ========== HERO ROBOT ==========
-var heroStyled = Promise.resolve();
-(function loadHeroRobot() {
-  var viewer = document.getElementById('hero-robot');
-  if (!viewer) return;
-  // The scene keeps its own black, white and purple. Only the grey floor is darkened and the
-  // solid back walls are hidden, so the moving particles show through. Listed in scene order.
-  var KEEP = '', HIDE = null, FLOOR = '#0a0a12';
-  var COLORS = [HIDE, HIDE, HIDE, HIDE, FLOOR, '#3a3d6b', FLOOR, KEEP, KEEP, FLOOR, FLOOR];
-  function recolour(attempt) {
-    var app = viewer._spline;
-    try {
-      app.setBackgroundColor('transparent');
-      app._scene.children[0].children
-        .filter(function (o) { return /soap|box/i.test(o.name); })
-        .forEach(function (o, i) {
-          if (COLORS[i] === HIDE) o.visible = false;
-          if (!COLORS[i]) return;
-          var mesh = o.isMesh ? o : o.children[0];
-          // Use find(), not forEach(): Spline drops the change when every layer is visited
-          var layer = app._createProxyObject(mesh).material.layers.find(function (l) { return l.type === 'color'; });
-          // Setting the same value twice does nothing, so every other try is one shade off
-          layer.color = attempt % 2 ? COLORS[i] : COLORS[i].slice(0, -1) + (COLORS[i].slice(-1) === '0' ? '1' : '0');
-        });
-      app.requestRender();
-    } catch (err) { console.warn('Could not recolour the robot scene.', err); }
+  function getViewer() {
+    viewerCode = viewerCode || (function attempt(i) {
+      var base = HOSTS[i] + VERSION;
+      return fetch(base + 'spline-viewer.js')
+        .then(function (res) { if (!res.ok) throw new Error(res.status); return res.text(); })
+        // The code is run from memory, so its relative imports need full addresses
+        .then(function (code) { return code.replace(/import\((["'`])\.\//g, 'import($1' + base); })
+        .catch(function (err) { if (i + 1 < HOSTS.length) return attempt(i + 1); throw err; });
+    })(0);
+    return viewerCode;
   }
-  // Spline ignores colour changes until its materials are built, so try again until the
-  // floor (light grey in the original) has visibly turned dark
-  var probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  function floorIsDark(canvas) {
-    probe.clearRect(0, 0, 1, 1);
-    probe.drawImage(canvas, canvas.width * 0.75, canvas.height * 0.8, 1, 1, 0, 0, 1, 1);
-    var p = probe.getImageData(0, 0, 1, 1).data;
-    return p[3] > 200 && p[0] < 40;
+  function getScene(url) {
+    return fetch(url).then(function (res) {
+      return /\.gz$/.test(url) ? new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : res.arrayBuffer();
+    });
   }
-  heroStyled = new Promise(function (resolve) {
-    viewer.addEventListener('load-complete', function () {
-      var canvas = viewer._spline.canvas, frames = 0, attempt = 0;
-      canvas.addEventListener('rendered', function check() {
-        if (attempt && floorIsDark(canvas)) {
-          canvas.removeEventListener('rendered', check);
+
+  return function (frame) {
+    var files = Promise.all([getViewer(), getScene(frame.dataset.scene)]), visible = true;
+    return new Promise(function (resolve, reject) {
+      files.catch(reject);
+      var send = function (message, transfer) { frame.contentWindow.postMessage(message, '*', transfer); };
+      addEventListener('message', function (e) {
+        if (e.source !== frame.contentWindow) return;
+        var m = e.data;
+        if (m.type === 'hello') {
+          files.then(function (f) { send({ type: 'start', viewer: f[0], scene: f[1], style: frame.dataset.style }, [f[1]]); }, function () {});
+        } else if (m.type === 'fetch') {
+          fetch(m.url).then(function (res) {
+            return res.arrayBuffer().then(function (body) {
+              send({ type: 'fetched', id: m.id, body: body, mime: res.headers.get('content-type') }, [body]);
+            });
+          }).catch(function () { send({ type: 'fetched', id: m.id, url: m.url }); });
+        } else if (m.type === 'ready') {
+          // The hero scene opens with a camera move. If the page is already open and showing the still
+          // picture, swap to the live robot once that move is over and both look the same.
+          var late = frame.dataset.style === 'hero' && document.documentElement.classList.contains('landed');
+          setTimeout(function () { frame.classList.add('live'); }, late ? 2800 : 0);
+          send({ type: 'visible', value: visible }); // it may have left the screen while loading
           resolve();
-        } else if (++frames % 10 === 0) {
-          setTimeout(recolour, 0, ++attempt); // changes made during a draw are lost
         }
       });
-    }, { once: true });
-  });
-  // The scene is stored compressed; unpack it before handing it to the viewer
-  fetch('scenes/robot.splinecode.gz')
-    .then(function (res) { return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).blob(); })
-    .then(function (blob) { viewer.setAttribute('url', URL.createObjectURL(blob)); })
-    .catch(function (err) { console.warn('Robot scene failed to load.', err); });
+      frame.src = 'scenes/frame.html';
+
+      var box = null, next = null;
+      new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].isIntersecting;
+        send({ type: 'visible', value: visible });
+      }, { rootMargin: '-80px 0px 60px' }).observe(frame);
+      // The robots follow the mouse anywhere on the page
+      function forward(kind, e) {
+        if (!visible) return;
+        box = frame.getBoundingClientRect();
+        send({ type: 'pointer', kind: kind, x: e.clientX - box.left, y: e.clientY - box.top });
+      }
+      addEventListener('pointermove', function (e) {
+        if (!next) requestAnimationFrame(function () { forward('move', next); next = null; });
+        next = e;
+      }, { passive: true });
+      ['down', 'up'].forEach(function (kind) {
+        addEventListener('pointer' + kind, function (e) { forward(kind, e); }, { passive: true });
+      });
+    });
+  };
 })();
+var heroFrame = document.getElementById('hero-robot'), contactFrame = document.getElementById('contact-robot');
+var heroReady = heroFrame
+  ? loadScene(heroFrame).catch(function (err) { console.warn('Showing a still picture of the robot.', err); })
+  : Promise.resolve();
 
 // ========== LANYARD ID CARD ==========
 var cardReady = (function initLanyard() {
@@ -360,25 +435,48 @@ var cardReady = (function initLanyard() {
 (function initLoader() {
   var loader = document.getElementById('loader');
   if (!loader) return;
-  var MAX_WAIT = 10000; // never hold visitors longer than this
   // Edit these lines to change the loading screen text
   var MESSAGES = ['Powering up', 'Calibrating joints', 'Checking sensors', 'Tuning the PID loop', 'Almost ready'];
+  var MIN = 1500;  // long enough to see the arm move
+  var MAX = 3000;  // after this the page opens with a still robot, which comes alive once it is ready
+  var root = document.documentElement;
+  var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  function land() {
+    if (root.classList.contains('landed')) return;
+    root.classList.remove('is-loading');
+    root.classList.add('landed');
+    try { sessionStorage.setItem('visited', '1'); } catch (err) { /* private browsing */ }
+    dispatchEvent(new Event('landed'));
+    setTimeout(function () { loader.remove(); }, 1000);
+    // The contact robot is far down the page, so it only starts loading now
+    if (contactFrame) wait(1800).then(function () { return loadScene(contactFrame); }).catch(function () {});
+  }
+  // Open only once the browser is drawing smoothly, so the opening itself never stutters
+  function whenSmooth() {
+    return Promise.race([wait(900), new Promise(function (resolve) {
+      var good = 0, last = performance.now();
+      requestAnimationFrame(function check(now) {
+        good = now - last < 24 ? good + 1 : 0;
+        last = now;
+        if (good > 8) resolve(); else requestAnimationFrame(check);
+      });
+    })]);
+  }
+
+  // Coming back from another page: no loading screen, the still robot covers the wait
+  if (root.classList.contains('visited')) { requestAnimationFrame(land); return; }
+
+  root.classList.add('is-loading');
   var line = document.getElementById('loader-text'), step = 0;
-  var ticker = setInterval(function () { line.textContent = MESSAGES[Math.min(++step, MESSAGES.length - 1)]; }, 1200);
+  var ticker = setInterval(function () { line.textContent = MESSAGES[Math.min(++step, MESSAGES.length - 1)]; }, 1000);
   var bar = loader.querySelector('.loader-bar span');
-  var tasks = scenesReady.concat(heroStyled, cardReady);
-  var finished = 0;
-  document.documentElement.classList.add('is-loading');
-  tasks.forEach(function (task) {
-    task.then(function () { bar.style.transform = 'scaleX(' + (++finished / tasks.length) + ')'; });
-  });
+  cardReady.then(function () { bar.style.transform = 'scaleX(0.45)'; });
+  heroReady.then(function () { bar.style.transform = 'scaleX(1)'; });
+
   Promise.race([
-    Promise.all(tasks),
-    new Promise(function (resolve) { setTimeout(resolve, MAX_WAIT); }),
+    Promise.all([heroReady, cardReady, wait(MIN)]).then(whenSmooth),
+    wait(MAX),
     new Promise(function (resolve) { document.getElementById('loader-skip').addEventListener('click', resolve); })
-  ]).then(function () {
-    document.documentElement.classList.remove('is-loading');
-    loader.classList.add('done');
-    clearInterval(ticker);
-  });
+  ]).then(function () { clearInterval(ticker); land(); });
 })();
