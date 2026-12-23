@@ -17,6 +17,13 @@
 </head>
 
 <body>
+  <!-- LOADING SCREEN -->
+  <div id="loader" role="status" aria-label="Loading">
+    <div class="loader-logo">SSP<span class="accent">.</span></div>
+    <div class="loader-bar"><span></span></div>
+  </div>
+  <noscript><style>#loader { display: none }</style></noscript>
+
   <!-- GLOBAL BACKGROUND -->
   <canvas id="particles-canvas"></canvas>
 
@@ -358,7 +365,7 @@
   <!-- CONTACT -->
   <section id="contact" class="section">
     <div class="spline-wrapper contact-spline">
-      <spline-viewer url="https://prod.spline.design/PF4YxgFtNMm39xbV/scene.splinecode" events-target="global" loading-anim-type="spinner-big-dark"></spline-viewer>
+      <spline-viewer url="https://prod.spline.design/PF4YxgFtNMm39xbV/scene.splinecode" events-target="global" loading="eager" loading-anim-type="spinner-big-dark"></spline-viewer>
     </div>
     <div class="section-header reveal-up">
       <span class="section-tag">05 — Contact</span>

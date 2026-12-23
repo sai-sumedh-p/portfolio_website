@@ -307,35 +307,61 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
   });
 });
 
-// ========== PAUSE 3D SCENES OFF SCREEN ==========
-// Spline keeps rendering when scrolled out of view, which slows down the rest of the page
-(function pauseHiddenScenes() {
-  document.querySelectorAll('spline-viewer').forEach(function (viewer) {
-    var visible = true, paused = false;
-    function sync() {
-      var app = viewer._spline;
-      if (!app || !app.stop || !app.play || paused === !visible) return;
-      if (visible) app.play(); else app.stop();
-      paused = !visible;
+// ========== 3D SCENES ==========
+// Each scene draws once while the loading screen is up. After that, drawing is skipped
+// whenever it is off screen. Don't use Spline's stop()/play() for this: they replay the
+// scene's intro every time it scrolls back into view.
+var scenesReady = Array.prototype.map.call(document.querySelectorAll('spline-viewer'), function (viewer) {
+  var visible = true, warmedUp = false, normalMode = null;
+  function sync() {
+    var app = viewer._spline;
+    if (!warmedUp || !app || !app.renderMode) return;
+    if (!visible && normalMode === null) {
+      normalMode = app.renderMode;
+      app.renderMode = 'manual';
+    } else if (visible && normalMode !== null) {
+      app.renderMode = normalMode;
+      normalMode = null;
+      app.requestRender();
     }
-    new IntersectionObserver(function (entries) {
-      visible = entries[entries.length - 1].isIntersecting;
-      sync();
-    }, { rootMargin: '-80px 0px' }).observe(viewer);
-    viewer.addEventListener('load-complete', sync);
+  }
+  new IntersectionObserver(function (entries) {
+    visible = entries[entries.length - 1].isIntersecting;
+    sync();
+  }, { rootMargin: '-80px 0px 100px' }).observe(viewer);
+  return new Promise(function (resolve) {
+    viewer.addEventListener('load-complete', function () {
+      setTimeout(function () { warmedUp = true; sync(); resolve(); }, 500);
+    }, { once: true });
   });
-})();
+});
 
 // ========== LANYARD ID CARD ==========
-(function initLanyard() {
+var cardReady = (function initLanyard() {
   var stage = document.getElementById('lanyard');
-  if (!stage) return;
-  // Loaded only when the About section is close; the flat card image stays if 3D is unavailable
-  new IntersectionObserver(function (entries, observer) {
-    if (!entries.some(function (e) { return e.isIntersecting; })) return;
-    observer.disconnect();
-    import('./lanyard/lanyard.min.js')
-      .then(function (m) { return m.mountLanyard(stage); })
-      .catch(function (err) { console.warn('3D ID card unavailable, showing the flat card.', err); });
-  }, { rootMargin: '600px' }).observe(stage);
+  if (!stage) return Promise.resolve();
+  return import('./lanyard/lanyard.min.js')
+    .then(function (m) { return m.mountLanyard(stage); })
+    .catch(function (err) { console.warn('3D ID card unavailable, showing the flat card.', err); });
+})();
+
+// ========== LOADING SCREEN ==========
+(function initLoader() {
+  var loader = document.getElementById('loader');
+  if (!loader) return;
+  var MAX_WAIT = 10000; // never hold visitors longer than this
+  var bar = loader.querySelector('.loader-bar span');
+  var tasks = scenesReady.concat(cardReady);
+  var finished = 0;
+  document.documentElement.classList.add('is-loading');
+  tasks.forEach(function (task) {
+    task.then(function () { bar.style.transform = 'scaleX(' + (++finished / tasks.length) + ')'; });
+  });
+  Promise.race([
+    Promise.all(tasks),
+    new Promise(function (resolve) { setTimeout(resolve, MAX_WAIT); })
+  ]).then(function () {
+    document.documentElement.classList.remove('is-loading');
+    loader.classList.add('done');
+  });
 })();
