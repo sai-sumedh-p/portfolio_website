@@ -18,6 +18,11 @@
     dots.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.6 * z, vy: (Math.random() - 0.5) * 0.6 * z, r: (Math.random() * 1.5 + 0.5) * z, z: z });
   }
 
+  // Lines are grouped by opacity so each group is a single stroke call
+  var LEVELS = 6, RANGE = 130;
+  var lines = [];
+  for (var l = 0; l < LEVELS; l++) lines.push([]);
+
   function draw() {
     ctx.clearRect(0, 0, W, H);
     for (var i = 0; i < dots.length; i++) {
@@ -37,15 +42,26 @@
 
       for (var j = i + 1; j < dots.length; j++) {
         var d2 = dots[j];
-        var dd = Math.sqrt((d.x - d2.x) * (d.x - d2.x) + (d.y - d2.y) * (d.y - d2.y));
-        if (dd < 130) {
-          ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d2.x, d2.y);
-          var opacity = (1 - dd / 130) * 0.35;
-          ctx.strokeStyle = 'rgba(129,140,248,' + opacity + ')';
-          ctx.lineWidth = Math.min(d.z, d2.z) * 0.8;
-          ctx.stroke();
+        var ex = d.x - d2.x;
+        if (ex > RANGE || ex < -RANGE) continue;
+        var ey = d.y - d2.y;
+        var sq = ex * ex + ey * ey;
+        if (sq < RANGE * RANGE) {
+          var level = Math.floor((1 - Math.sqrt(sq) / RANGE) * LEVELS);
+          lines[Math.min(level, LEVELS - 1)].push(d.x, d.y, d2.x, d2.y);
         }
       }
+    }
+    for (var g = 0; g < LEVELS; g++) {
+      var group = lines[g];
+      ctx.beginPath();
+      for (var n = 0; n < group.length; n += 4) {
+        ctx.moveTo(group[n], group[n + 1]);
+        ctx.lineTo(group[n + 2], group[n + 3]);
+      }
+      ctx.strokeStyle = 'rgba(129,140,248,' + ((g + 0.5) / LEVELS * 0.35) + ')';
+      ctx.stroke();
+      group.length = 0;
     }
     requestAnimationFrame(draw);
   }
@@ -290,6 +306,25 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     if (target) target.scrollIntoView({ behavior: 'smooth' });
   });
 });
+
+// ========== PAUSE 3D SCENES OFF SCREEN ==========
+// Spline keeps rendering when scrolled out of view, which slows down the rest of the page
+(function pauseHiddenScenes() {
+  document.querySelectorAll('spline-viewer').forEach(function (viewer) {
+    var visible = true, paused = false;
+    function sync() {
+      var app = viewer._spline;
+      if (!app || !app.stop || !app.play || paused === !visible) return;
+      if (visible) app.play(); else app.stop();
+      paused = !visible;
+    }
+    new IntersectionObserver(function (entries) {
+      visible = entries[entries.length - 1].isIntersecting;
+      sync();
+    }, { rootMargin: '-80px 0px' }).observe(viewer);
+    viewer.addEventListener('load-complete', sync);
+  });
+})();
 
 // ========== LANYARD ID CARD ==========
 (function initLanyard() {

@@ -4,7 +4,7 @@
      esbuild lanyard.src.js --bundle --minify --format=esm --outfile=lanyard.min.js */
 import {
   AmbientLight, BufferAttribute, BufferGeometry, CatmullRomCurve3, DirectionalLight, DoubleSide,
-  Group, Matrix4, Mesh, MeshBasicMaterial, MeshPhysicalMaterial, MeshStandardMaterial,
+  Group, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial,
   PerspectiveCamera, PMREMGenerator, Quaternion, RepeatWrapping, Scene, SRGBColorSpace,
   TextureLoader, Vector3, WebGLRenderer
 } from 'three';
@@ -25,7 +25,7 @@ export async function mountLanyard(stage) {
   const handle = stage.querySelector('.lanyard-handle');
 
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 
   const textures = new TextureLoader();
   const [gltf, art, strapArt] = await Promise.all([
@@ -53,9 +53,7 @@ export async function mountLanyard(stage) {
   const geometry = name => gltf.scene.getObjectByName(name).geometry;
   const metal = new MeshStandardMaterial({ color: 0x9aa0b5, metalness: 1, roughness: 0.3, side: DoubleSide });
   card.add(
-    new Mesh(geometry('card'), new MeshPhysicalMaterial({
-      map: art, roughness: 0.55, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.2, side: DoubleSide
-    })),
+    new Mesh(geometry('card'), new MeshStandardMaterial({ map: art, roughness: 0.45, metalness: 0, side: DoubleSide })),
     new Mesh(geometry('clip'), metal),
     new Mesh(geometry('clamp'), metal)
   );
@@ -78,11 +76,11 @@ export async function mountLanyard(stage) {
   scene.add(strap);
 
   // ---- physics (Verlet rope; the last point is the card's centre of mass) ----
-  const points = Array.from({ length: LINKS + 2 }, () => ({ x: 0, y: 0, px: 0, py: 0 }));
+  const points = Array.from({ length: LINKS + 2 }, () => ({ x: 0, y: 0, px: 0, py: 0, sx: 0, sy: 0 }));
   const end = points[LINKS], body = points[LINKS + 1];
   const curve = new CatmullRomCurve3(points.slice(0, LINKS + 1).map(() => new Vector3()));
   let W = 0, H = 0, size = 0, link = 0, arm = 0;
-  let yaw = 0, yawSpeed = 0, faceTurns = 0;
+  let yaw = 0, lastYaw = 0, yawSpeed = 0, faceTurns = 0;
   let grab = null;
 
   function layout() {
@@ -101,6 +99,7 @@ export async function mountLanyard(stage) {
       const length = Math.min(i, LINKS) * link + (i > LINKS ? arm : 0);
       p.x = p.px = Math.sin(lean) * length;
       p.y = p.py = H / 2 - Math.cos(lean) * length;
+      p.sx = p.x; p.sy = p.y;
     });
     card.scale.setScalar(size);
     handle.style.width = size * 0.72 + 'px';
@@ -109,8 +108,10 @@ export async function mountLanyard(stage) {
 
   function physics(time) {
     const breeze = reduced.matches || grab ? 0 : Math.sin(time * 0.9) * 60;
+    lastYaw = yaw;
     for (let i = 1; i < points.length; i++) {
       const p = points[i];
+      p.sx = p.x; p.sy = p.y; // where this step started, for drawing between steps
       const vx = (p.x - p.px) * 0.993, vy = (p.y - p.py) * 0.993;
       p.px = p.x; p.py = p.y;
       p.x += vx + breeze * STEP * STEP;
@@ -145,13 +146,17 @@ export async function mountLanyard(stage) {
   const basis = new Matrix4(), spin = new Quaternion(), Y = new Vector3(0, 1, 0);
   const at = new Vector3(), tangent = new Vector3();
 
-  function draw() {
-    up.set(end.x - body.x, end.y - body.y, 0).normalize();
+  // `mix` (0–1) blends the last two physics steps so motion stays smooth at any refresh rate
+  function draw(mix = 1) {
+    const X = p => p.sx + (p.x - p.sx) * mix;
+    const YY = p => p.sy + (p.y - p.sy) * mix;
+    const ex = X(end), ey = YY(end);
+    up.set(ex - X(body), ey - YY(body), 0).normalize();
     right.crossVectors(up, forward);
-    card.quaternion.setFromRotationMatrix(basis.makeBasis(right, up, forward)).multiply(spin.setFromAxisAngle(Y, yaw));
-    card.position.set(end.x, end.y, 0).addScaledVector(up, -PIVOT * size);
+    card.quaternion.setFromRotationMatrix(basis.makeBasis(right, up, forward)).multiply(spin.setFromAxisAngle(Y, lastYaw + (yaw - lastYaw) * mix));
+    card.position.set(ex, ey, 0).addScaledVector(up, -PIVOT * size);
 
-    curve.points.forEach((v, i) => v.set(points[i].x, points[i].y, 0));
+    curve.points.forEach((v, i) => v.set(X(points[i]), YY(points[i]), 0));
     const half = size * 0.036;
     let run = 0, lastX = 0, lastY = 0;
     for (let i = 0; i < CURVE_POINTS; i++) {
@@ -170,8 +175,8 @@ export async function mountLanyard(stage) {
     renderer.render(scene, camera);
 
     // the invisible handle follows the card and receives the pointer
-    const cx = W / 2 + end.x - up.x * (PIVOT - 0.52) * size;
-    const cy = H / 2 - end.y + up.y * (PIVOT - 0.52) * size;
+    const cx = W / 2 + ex - up.x * (PIVOT - 0.52) * size;
+    const cy = H / 2 - ey + up.y * (PIVOT - 0.52) * size;
     handle.style.transform =
       `translate(${cx}px, ${cy}px) translate(-50%, -50%) rotate(${Math.atan2(up.x, up.y)}rad)`;
   }
@@ -206,12 +211,16 @@ export async function mountLanyard(stage) {
   });
 
   // ---- loop: only runs while the card is on screen ----
-  let frame = 0, last = 0, debt = 0;
+  let frame = 0, last = 0, debt = 0, still = false;
   const tick = now => {
     debt += Math.min((now - last) / 1000, 0.05);
     last = now;
     while (debt >= STEP) { physics(now / 1000); debt -= STEP; }
-    draw();
+    // once everything has settled there is nothing new to draw
+    const moving = grab || Math.abs(yaw - lastYaw) > 1e-5 ||
+      points.some(p => Math.abs(p.x - p.sx) + Math.abs(p.y - p.sy) > 0.002);
+    if (moving || !still) draw(debt / STEP);
+    still = !moving;
     frame = requestAnimationFrame(tick);
   };
   new ResizeObserver(() => { layout(); if (W && H) draw(); }).observe(stage);
