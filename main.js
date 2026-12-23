@@ -12,40 +12,15 @@ var revealObserver = new IntersectionObserver(function (entries) {
 }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
 revealEls.forEach(function (el) { revealObserver.observe(el); });
 
-// ========== STAT COUNTER ==========
-var statObserver = new IntersectionObserver(function (entries) {
-  entries.forEach(function (entry) {
-    if (entry.isIntersecting) {
-      var el = entry.target;
-      var target = parseFloat(el.getAttribute('data-target'));
-      var decimals = parseInt(el.getAttribute('data-decimals') || '0');
-      var suffix = el.getAttribute('data-suffix') || '';
-      var show = function (n) {
-        el.textContent = n.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
-      };
-      var dur = 2000;
-      var start = performance.now();
-      function tick(now) {
-        var p = Math.min((now - start) / dur, 1);
-        var ease = 1 - Math.pow(1 - p, 3);
-        show(ease * target);
-        if (p < 1) requestAnimationFrame(tick);
-        else show(target);
-      }
-      requestAnimationFrame(tick);
-      statObserver.unobserve(el);
-    }
-  });
-}, { threshold: 0.5 });
-document.querySelectorAll('.stat-number').forEach(function (el) { statObserver.observe(el); });
-
 // ========== PROJECT FILTERS ==========
 document.querySelectorAll('.filter-btn').forEach(function (btn) {
   btn.addEventListener('click', function () {
-    document.querySelectorAll('.filter-btn').forEach(function (b) { b.classList.remove('active'); });
-    btn.classList.add('active');
+    document.querySelectorAll('.filter-btn').forEach(function (b) {
+      b.classList.toggle('active', b === btn);
+      b.setAttribute('aria-pressed', b === btn);
+    });
     var f = btn.getAttribute('data-filter');
-    document.querySelectorAll('.project-card').forEach(function (card) {
+    document.querySelectorAll('.project-card, .case').forEach(function (card) {
       if (f === 'all' || card.getAttribute('data-category') === f) {
         card.classList.remove('hidden');
       } else {
@@ -56,60 +31,100 @@ document.querySelectorAll('.filter-btn').forEach(function (btn) {
 });
 
 // ========== NAV TOGGLE ==========
-document.getElementById('nav-toggle').addEventListener('click', function () {
-  document.getElementById('nav-links').classList.toggle('open');
+var navToggle = document.getElementById('nav-toggle');
+var navLinks = document.getElementById('nav-links');
+function setMenu(open) {
+  navLinks.classList.toggle('open', open);
+  navToggle.setAttribute('aria-expanded', open);
+  document.documentElement.classList.toggle('menu-open', open);
+}
+navToggle.addEventListener('click', function () { setMenu(!navLinks.classList.contains('open')); });
+navLinks.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && navLinks.classList.contains('open')) { setMenu(false); navToggle.focus(); }
 });
-document.querySelectorAll('#nav-links a').forEach(function (a) {
-  a.addEventListener('click', function () { document.getElementById('nav-links').classList.remove('open'); });
+// Tabbing out of the open menu closes it
+document.getElementById('main-nav').addEventListener('focusout', function (e) {
+  if (e.relatedTarget && !this.contains(e.relatedTarget)) setMenu(false);
+});
+
+// ========== TOOL BOARD ==========
+(function initTools() {
+  var tools = document.querySelectorAll('button.tool');
+  if (!tools.length) return;
+  var list = document.getElementById('tool-projects');
+  function show(tool) {
+    tools.forEach(function (t) { t.setAttribute('aria-pressed', t === tool); });
+    document.getElementById('tool-name').textContent = tool.textContent;
+    list.replaceChildren.apply(list, tool.dataset.used.split('|').map(function (entry) {
+      var parts = entry.split('~'), li = document.createElement('li'), a = document.createElement('a');
+      a.textContent = parts[0];
+      a.href = parts[1];
+      li.append(a);
+      return li;
+    }));
+  }
+  tools.forEach(function (tool) {
+    tool.addEventListener('click', function () { show(tool); });
+    tool.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(tool); });
+  });
+  show(Array.prototype.find.call(tools, function (t) { return t.textContent === 'Python'; }));
+})();
+
+// ========== PROJECT MEDIA ==========
+// Plays only while on screen, so it never slows down the rest of the page
+document.querySelectorAll('.case-media').forEach(function (media) {
+  var button = media.querySelector('.media-toggle');
+  var video = media.querySelector('video'), cell = media.querySelector('.robot-cell');
+  if (cell) startRobotCell(cell);
+  var visible = false, paused = false;
+  function sync() {
+    var play = visible && !paused;
+    if (video) { if (play) video.play().catch(function () {}); else video.pause(); }
+    if (cell) cell.getAnimations({ subtree: true }).forEach(function (a) { if (play) a.play(); else a.pause(); });
+  }
+  button.addEventListener('click', function () {
+    paused = !paused;
+    button.classList.toggle('paused', paused);
+    button.setAttribute('aria-label', (paused ? 'Play ' : 'Pause ') + (video ? 'video' : 'animation'));
+    sync();
+  });
+  new IntersectionObserver(function (entries) {
+    visible = entries[entries.length - 1].isIntersecting;
+    sync();
+  }, { threshold: 0.25 }).observe(media);
 });
 
 // ========== CONTACT FORM ==========
 var contactForm = document.getElementById('contact-form');
 if (contactForm) contactForm.addEventListener('submit', function (e) {
   e.preventDefault();
-  var form = e.target;
   var btn = document.getElementById('contact-submit');
+  var status = document.getElementById('form-status');
+  if (btn.classList.contains('loading')) return;
   btn.classList.add('loading');
-  
-  var formData = new FormData(form);
-  var object = Object.fromEntries(formData);
-  var json = JSON.stringify(object);
+  status.className = '';
+  status.textContent = 'Sending your message…';
 
-  fetch('https://api.web3forms.com/submit', {
+  fetch(contactForm.action, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json'
-    },
-    body: json
+    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+    body: JSON.stringify(Object.fromEntries(new FormData(contactForm)))
   })
-  .then(function(response) {
-    return response.json();
-  })
-  .then(function(json) {
-    btn.classList.remove('loading');
-    if (json.success) {
+    .then(function (response) { return response.json(); })
+    .then(function (result) {
+      if (!result.success) throw new Error(result.message);
+      contactForm.reset();
       btn.classList.add('success');
-      form.reset();
+      status.textContent = 'Message sent. I will reply by email.';
       setTimeout(function () { btn.classList.remove('success'); }, 2500);
-    } else {
-      alert("Error: " + json.message);
-    }
-  })
-  .catch(function(error) {
-    btn.classList.remove('loading');
-    alert("Something went wrong!");
-    console.log(error);
-  });
-});
-
-// ========== SMOOTH SCROLL ==========
-document.querySelectorAll('a[href^="#"]').forEach(function (a) {
-  a.addEventListener('click', function (e) {
-    e.preventDefault();
-    var target = document.querySelector(a.getAttribute('href'));
-    if (target) target.scrollIntoView({ behavior: 'smooth' });
-  });
+    })
+    .catch(function (error) {
+      console.warn('Contact form failed.', error);
+      status.className = 'error';
+      status.textContent = 'Your message was not sent. Try again, or email saisumedhpedarla@gmail.com.';
+    })
+    .finally(function () { btn.classList.remove('loading'); });
 });
 
 // ========== 3D SCENES ==========
@@ -136,6 +151,7 @@ var scenesReady = Array.prototype.map.call(document.querySelectorAll('spline-vie
   }, { rootMargin: '-80px 0px 100px' }).observe(viewer);
   return new Promise(function (resolve) {
     viewer.addEventListener('load-complete', function () {
+      viewer.shadowRoot.querySelectorAll('#logo, a[href*="spline.design"]').forEach(function (el) { el.style.display = 'none'; });
       setTimeout(function () { warmedUp = true; sync(); resolve(); }, 900);
     }, { once: true });
   });
@@ -229,7 +245,8 @@ var cardReady = (function initLanyard() {
   });
   Promise.race([
     Promise.all(tasks),
-    new Promise(function (resolve) { setTimeout(resolve, MAX_WAIT); })
+    new Promise(function (resolve) { setTimeout(resolve, MAX_WAIT); }),
+    new Promise(function (resolve) { document.getElementById('loader-skip').addEventListener('click', resolve); })
   ]).then(function () {
     document.documentElement.classList.remove('is-loading');
     loader.classList.add('done');
