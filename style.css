@@ -2403,6 +2403,22 @@ button.tool[aria-pressed="true"] {
   mask-composite: intersect
 }
 
+/* The same picture as the live robot, there at once */
+.contact-still {
+  position: absolute;
+  top: -170px;
+  left: 50%;
+  width: auto;
+  max-width: none;
+  height: calc(100% + 340px);
+  transform: translateX(-50%);
+  transition: opacity .3s .15s
+}
+
+.contact-still:has(+ .live) {
+  opacity: 0
+}
+
 .contact-spline .scene {
   top: -170px;
   height: calc(100% + 340px)
@@ -2423,12 +2439,33 @@ button.tool[aria-pressed="true"] {
   transition: opacity .45s
 }
 
-.landed .drawing {
-  animation: scan-away 1s .15s cubic-bezier(.65, 0, .35, 1) both
+/* Each picture sits in a window. The window slides one way and the picture slides back by the same
+   amount, so the picture stands still while its edge moves. Only positions change, which is cheap. */
+.drawing-window,
+.drawing-sheet,
+.stage-sheet {
+  position: absolute;
+  inset: 0
 }
 
-.landed:not(.visited) .robot-stage {
-  animation: scan-in 1s .15s cubic-bezier(.65, 0, .35, 1) both
+.drawing-window {
+  overflow: hidden
+}
+
+.landed .drawing-window {
+  animation: slide-down 1s .15s cubic-bezier(.65, 0, .35, 1) both
+}
+
+.landed .drawing-sheet {
+  animation: slide-up 1s .15s cubic-bezier(.65, 0, .35, 1) both
+}
+
+.landed:not(.visited):not(.opened) .robot-stage {
+  animation: arrive-down 1s .15s cubic-bezier(.65, 0, .35, 1) both
+}
+
+.landed:not(.visited):not(.opened) .stage-sheet {
+  animation: arrive-up 1s .15s cubic-bezier(.65, 0, .35, 1) both
 }
 
 .landed #loader::after {
@@ -2440,15 +2477,10 @@ button.tool[aria-pressed="true"] {
   animation: scan-line 1s .15s cubic-bezier(.65, 0, .35, 1) both
 }
 
-@keyframes scan-away {
-  from { clip-path: inset(0) }
-  to { clip-path: inset(100% 0 0) }
-}
-
-@keyframes scan-in {
-  from { clip-path: inset(0 0 100%) }
-  to { clip-path: inset(0) }
-}
+@keyframes slide-down { to { transform: translateY(100%) } }
+@keyframes slide-up { to { transform: translateY(-100%) } }
+@keyframes arrive-down { from { transform: translateY(-100%) } }
+@keyframes arrive-up { from { transform: translateY(100%) } }
 
 @keyframes scan-line {
   from { transform: none }
@@ -3125,5 +3157,16 @@ button.tool:hover {
 
   .timeline-dot {
     left: 7px
+  }
+}
+
+@media(max-width:768px) {
+  .contact-spline {
+    -webkit-mask: none;
+    mask: none
+  }
+
+  .contact-still {
+    top: -222px
   }
 }

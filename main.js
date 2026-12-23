@@ -298,10 +298,24 @@ if (contactForm) contactForm.addEventListener('submit', function (e) {
     .finally(function () { btn.classList.remove('loading'); });
 });
 
+// ========== LANYARD ID CARD ==========
+// Prepared behind the loading screen once the robot is built, while its camera is still moving,
+// so nothing heavy is left to do when the page opens. Its files download after the robot's.
+var cardReady = (function () {
+  var stage = document.getElementById('lanyard'), ready;
+  return function () {
+    ready = ready || (!stage ? Promise.resolve() : import('./lanyard/lanyard.min.js')
+      .then(function (m) { return m.mountLanyard(stage); })
+      .catch(function (err) { console.warn('3D ID card unavailable, showing the flat card.', err); }));
+    return ready;
+  };
+})();
+
 // ========== 3D SCENES ==========
 // Each robot lives in a sandboxed frame with its own process (see scenes/frame.js), so the page
 // stays smooth while it is built. This side downloads the files, which keeps them cached.
 var heroSteps = {}; // for the loading screen
+heroSteps.done = new Promise(function (r) { heroSteps.finish = r; }); // built, tested and standing still
 var loadScene = (function () {
   var VERSION = '@splinetool/viewer@2.0.259/build/';
   var HOSTS = ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/']; // the second is a backup
@@ -310,7 +324,8 @@ var loadScene = (function () {
   function getViewer() {
     viewerCode = viewerCode || (function attempt(i) {
       var base = HOSTS[i] + VERSION;
-      return fetch(base + 'spline-viewer.js')
+      // The fingerprint makes the browser refuse the file if anyone has changed it
+      return fetch(base + 'spline-viewer.js', { integrity: 'sha384-88RpY5YPtI3f+Eact+AICmyr7xIRP5sOAKC3VhqfX47njk95gDsibAM8dx0xqjgq' })
         .then(function (res) { if (!res.ok) throw new Error(res.status); return res.text(); })
         // The code is run from memory, so its relative imports need full addresses
         .then(function (code) { return code.replace(/import\((["'`])\.\//g, 'import($1' + base); })
@@ -328,7 +343,7 @@ var loadScene = (function () {
     var engine = getViewer(), model = getScene(frame.dataset.scene);
     if (frame.dataset.style === 'hero') { heroSteps.engine = engine; heroSteps.model = model; }
     var files = Promise.all([engine, model]), visible = true;
-    var settled;
+    var started = false;
     return new Promise(function (resolve, reject) {
       files.catch(reject);
       var send = function (message, transfer) { frame.contentWindow.postMessage(message, '*', transfer); };
@@ -336,26 +351,27 @@ var loadScene = (function () {
         if (e.source !== frame.contentWindow) return;
         var m = e.data;
         if (m.type === 'hello') {
+          if (started) return; // it repeats this until it gets an answer
+          started = true;
           files.then(function (f) { send({ type: 'start', viewer: f[0], scene: f[1], style: frame.dataset.style }, [f[1]]); }, function () {});
         } else if (m.type === 'fetch') {
-          fetch(m.url).then(function (res) {
+          fetch(m.url.replace(/^https:\/\/(unpkg\.com|cdn\.spline\.design)\/(?=@splinetool\/runtime@)/, HOSTS[0])).catch(function () { return fetch(m.url); }).then(function (res) {
             return res.arrayBuffer().then(function (body) {
               send({ type: 'fetched', id: m.id, body: body, mime: res.headers.get('content-type') }, [body]);
             });
           }).catch(function () { send({ type: 'fetched', id: m.id, url: m.url }); });
         } else if (m.type === 'ready') {
-          // The hero scene opens with a camera move. The page shows a still picture until that is over
-          // and both look the same. Further down the page there is no picture to match.
-          var still = frame.dataset.style === 'hero' && scrollY < innerHeight * 0.4;
-          settled = new Promise(function (r) { setTimeout(r, still ? 2800 : 0); });
           send({ type: 'visible', value: visible }); // it may have left the screen while loading
+          // The ID card is prepared first, so it cannot disturb the speed test
+          if (frame.dataset.style === 'hero') cardReady().then(function () { send({ type: 'test' }); });
           resolve();
         } else if (m.type === 'speed') {
           // On a device that is too slow, the picture stays and follows the scroll instead (journey.js)
-          if (m.good) settled.then(function () { frame.classList.add('live'); });
+          if (m.good) frame.classList.add('live');
+          if (frame.dataset.style === 'hero') heroSteps.finish();
         }
       });
-      frame.src = 'scenes/frame.html';
+      if (!frame.src) frame.src = 'scenes/frame.html';
 
       var box = null, next = null;
       new IntersectionObserver(function (entries) {
@@ -379,38 +395,49 @@ var loadScene = (function () {
   };
 })();
 var heroFrame = document.getElementById('hero-robot'), contactFrame = document.getElementById('contact-robot');
+// Phones keep the picture of the contact robot: there is no mouse for it to follow, and it saves data and battery
+if (innerWidth <= 768) contactFrame = null;
 var heroReady = heroFrame
-  ? loadScene(heroFrame).catch(function (err) { console.warn('Showing a still picture of the robot.', err); })
+  ? loadScene(heroFrame).catch(function (err) { console.warn('Showing a still picture of the robot.', err); heroSteps.finish(); })
   : Promise.resolve();
-
-// ========== LANYARD ID CARD ==========
-var cardReady = (function initLanyard() {
-  var stage = document.getElementById('lanyard');
-  if (!stage) return Promise.resolve();
-  return import('./lanyard/lanyard.min.js')
-    .then(function (m) { return m.mountLanyard(stage); })
-    .catch(function (err) { console.warn('3D ID card unavailable, showing the flat card.', err); });
-})();
 
 // ========== LOADING SCREEN ==========
 (function initLoader() {
   var loader = document.getElementById('loader');
   if (!loader) return;
-  var MIN = 2600;  // long enough to see the robot drawn
-  var MAX = 4300;  // after this the page opens anyway, and the live robot follows once it is ready
+  // Both count from the moment the page first appeared, however long the scripts took
+  var paint = performance.getEntriesByType('paint')[0], since = paint ? performance.now() - paint.startTime : 0;
+  var MIN = Math.max(600, 2500 - since);  // long enough to see the robot drawn
+  var MAX = Math.max(3000, 9000 - since); // then the page opens anyway, and the live robot follows once it is ready
   var root = document.documentElement;
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  function toTop() { if (scrollY) scrollTo({ top: 0, behavior: 'instant' }); }
 
   function land() {
     if (root.classList.contains('landed')) return;
     if (!root.classList.contains('visited')) {
-      scrollTo({ top: 0, behavior: 'instant' });
+      removeEventListener('scroll', toTop);
+      toTop();
       history.scrollRestoration = 'auto'; // so the back button still returns to the same place
     }
     root.classList.remove('is-loading');
     root.classList.add('landed');
     dispatchEvent(new Event('landed'));
-    setTimeout(function () { loader.remove(); }, 1500);
+    heroSteps.done.then(cardReady);
+    setTimeout(cardReady, 9000);
+    // The scan line needs a second. If the visitor scrolls before that, it ends at once.
+    var opened = function () {
+      removeEventListener('scroll', opened);
+      root.classList.add('opened');
+      loader.remove();
+    };
+    setTimeout(opened, 1300);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { addEventListener('scroll', opened, { passive: true }); }); });
+    // Its files are fetched quietly beforehand, unless the visitor is saving data
+    if (contactFrame && !(navigator.connection && navigator.connection.saveData)) heroReady.then(function () {
+      setTimeout(function () { fetch(contactFrame.dataset.scene, { priority: 'low' }).catch(function () {}); }, 6000);
+    });
     // The contact robot is far down the page, so it only starts loading at the smaller projects.
     // The margin counts everything above the window as reached, in case someone jumps past them.
     if (contactFrame) new IntersectionObserver(function (entries, observer) {
@@ -435,12 +462,16 @@ var cardReady = (function initLanyard() {
   if (root.classList.contains('visited')) { requestAnimationFrame(land); return; }
 
   root.classList.add('is-loading');
+  // After a reload the browser may put the page back where it was. The robot would then be off screen,
+  // where browsers pause it, and it would never finish building. So stay at the top while loading.
+  toTop();
+  addEventListener('scroll', toTop);
   // Edit the texts here. Each one shows while its step is loading; the number is its share of the 100%.
   var STEPS = [
     ['engine', heroSteps.engine, 25, 'Drafting the robot'],
-    ['model', heroSteps.model, 15, 'Checking dimensions'],
-    ['card', cardReady, 15, 'Printing the ID card'],
-    ['robot', heroReady, 45, 'Adding materials and light']
+    ['model', heroSteps.model, 25, 'Checking dimensions'],
+    ['robot', heroReady, 30, 'Adding materials and light'],
+    ['test', heroSteps.done, 20, 'Testing every joint']
   ];
   var line = document.getElementById('loader-text'), number = document.getElementById('load-number');
   var reached = 0, shown = 0, open = STEPS.slice();
@@ -463,7 +494,7 @@ var cardReady = (function initLanyard() {
   });
 
   Promise.race([
-    Promise.all([heroReady, cardReady, wait(MIN)]).then(whenSmooth),
+    Promise.all([heroSteps.done, wait(MIN)]).then(whenSmooth),
     wait(MAX),
     new Promise(function (resolve) { document.getElementById('loader-skip').addEventListener('click', resolve); })
   ]).then(land);

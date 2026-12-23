@@ -29,6 +29,7 @@
       else request.reject(new Error('Could not load ' + m.url));
     },
     start: function (m) {
+      clearInterval(greeting);
       viewer = document.createElement('spline-viewer');
       viewer.setAttribute('events-target', 'global');
       viewer.setAttribute('loading', 'eager');
@@ -53,6 +54,7 @@
         app.requestRender();
       }
     },
+    test: function () { testSpeed(); },
     // Turn, zoom and move the robot. The page sends this while it scrolls (see journey.js).
     pose: function (m) {
       goal = m;
@@ -65,6 +67,8 @@
     }
   };
   addEventListener('message', function (e) { if (e.source === parent && on[e.data.type]) on[e.data.type](e.data); });
+  // This frame may be ready before the page is listening, so it repeats the greeting until it is answered
+  var greeting = setInterval(function () { tell({ type: 'hello' }); }, 60);
   tell({ type: 'hello' });
 
   // The robot never fills the whole width, so only a window around it is drawn and then slid along
@@ -181,18 +185,30 @@
 
   function whenDrawn(style) {
     var canvas = viewer._spline.canvas, frames = 0, attempt = 0;
+    if (style !== 'hero') relight(++attempt); // before its materials are built, so they are built only once
     canvas.addEventListener('rendered', function check() {
       frames++;
-      if (style !== 'hero' ? frames < 14 : !(attempt && isLit(canvas))) {
+      if (style !== 'hero' ? frames < 6 : !(attempt && isLit(canvas))) {
         // changes made during a draw are lost, so they wait until it is over
-        if (style === 'hero' ? frames % 8 === 0 : frames % 4 === 0) setTimeout(style === 'hero' ? recolour : relight, 0, ++attempt);
+        if (style === 'hero' && frames % 8 === 0) setTimeout(recolour, 0, ++attempt);
         return;
       }
       canvas.removeEventListener('rendered', check);
       drawn = true;
+      if (style === 'hero') holdCamera();
       tell({ type: 'ready' });
-      if (style === 'hero') setTimeout(testSpeed, 600); else tell({ type: 'speed', good: true });
+      if (style !== 'hero') tell({ type: 'speed', good: true });
     });
+  }
+
+  // The scene opens with a four second camera move that nobody sees behind the loading screen.
+  // This puts the camera where the move ends and keeps it there.
+  function holdCamera() {
+    var end = { x: 0, y: 190.53, z: 1210.48 }, position = viewer._spline._camera.position;
+    Object.keys(end).forEach(function (k) {
+      Object.defineProperty(position, k, { configurable: true, get: function () { return end[k]; }, set: function () {} });
+    });
+    viewer._spline.requestRender();
   }
 
   // While the page still shows a picture of the robot, see how fast this device draws the real one.

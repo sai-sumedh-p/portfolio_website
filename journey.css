@@ -24,7 +24,7 @@
 }
 
 /* the floor fades into the page instead of ending in a line */
-.robot-stage::after {
+.stage-sheet::after {
   content: '';
   position: absolute;
   inset: auto 0 0;
@@ -138,7 +138,7 @@
     height: 50svh
   }
 
-  .robot-stage::after {
+  .stage-sheet::after {
     height: 62%;
     background: linear-gradient(transparent, var(--bg) 52%)
   }
