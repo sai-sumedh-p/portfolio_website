@@ -61,7 +61,8 @@ ol {
   position: relative;
   padding: 64px 7vw;
   max-width: 1600px;
-  margin: 0 auto
+  margin: 0 auto;
+  overflow-x: clip /* cards waiting to slide in must not widen the page */
 }
 
 ::selection {
@@ -676,7 +677,9 @@ html.is-loading {
   bottom: 0;
   width: 2px;
   background: linear-gradient(180deg, transparent, var(--blue), transparent);
-  transform: translateX(-50%)
+  transform: translateX(-50%);
+  container-type: size; /* gives the light its distance, 100cqh */
+  overflow: hidden
 }
 
 .timeline-pulse {
@@ -690,11 +693,11 @@ html.is-loading {
 
 @keyframes tPulse {
   from { transform: translateY(-80px) }
-  to { transform: translateY(var(--track, 1800px)) }
+  to { transform: translateY(100cqh) }
 }
 
 .timeline-card h3 {
-  font-size: 1.1rem;
+  font-size: 1.25rem;
   font-weight: 700;
   margin-bottom: 4px
 }
@@ -702,14 +705,14 @@ html.is-loading {
 .timeline-role {
   display: block;
   color: var(--blue);
-  font-size: .9rem;
+  font-size: 1rem;
   font-weight: 500
 }
 
 .timeline-date {
   display: block;
   color: var(--muted);
-  font-size: .8rem;
+  font-size: .9rem;
   margin-bottom: 12px
 }
 
@@ -719,7 +722,7 @@ html.is-loading {
 }
 
 .timeline-card li {
-  font-size: .85rem;
+  font-size: .97rem;
   color: var(--muted);
   margin-bottom: 6px;
   padding-left: 16px;
@@ -737,7 +740,7 @@ html.is-loading {
   display: inline-block;
   padding: 4px 12px;
   border-radius: 12px;
-  font-size: .72rem;
+  font-size: .88rem;
   font-weight: 700;
   color: var(--gold);
   background: rgba(133, 86, 0, 0.1);
@@ -2239,39 +2242,6 @@ button.tool[aria-pressed="true"] {
 }
 
 @media(max-width:768px) {
-  #hero {
-    display: block;
-    height: auto;
-    padding-top: calc(72px + 50svh)
-  }
-
-  #hero .spline-wrapper {
-    inset: 72px 0 auto;
-    height: 50svh;
-    -webkit-mask-image: none;
-    mask-image: none
-  }
-
-  .hero-stats {
-    position: static;
-    grid-template-columns: 1fr 1fr;
-    height: auto;
-    padding: 0
-  }
-
-  .hero-stats div,
-.hero-stats div:first-child {
-    padding: 16px 7vw
-  }
-
-  .hero-stats div:nth-child(n + 3) {
-    border-top: 1px solid var(--line)
-  }
-
-  .hero-stats div:nth-child(odd) {
-    border-left: 0
-  }
-
   .facts div {
     grid-template-columns: 1fr;
     gap: 2px
@@ -2318,32 +2288,9 @@ button.tool[aria-pressed="true"] {
     grid-template-columns: minmax(0, 1fr)
   }
 
-  .tool-readout {
-    order: -1
-  }
-
   #hero-typed {
     font-size: .95rem;
     letter-spacing: -.3px
-  }
-
-  .hero-content {
-    max-width: none;
-    padding: 24px 7vw 40px;
-    text-align: center
-  }
-
-  #hero-subtitle {
-    margin: 0 auto
-  }
-
-  .hero-buttons,
-.hero-status {
-    justify-content: center
-  }
-
-  .hero-buttons .magnetic-btn {
-    padding: 13px 18px
   }
 
   .social-cards {
@@ -2357,6 +2304,69 @@ button.tool[aria-pressed="true"] {
   .contact-spline {
     left: 0;
     width: 100%
+  }
+}
+
+/* ---- The landing on phones, upright tablets and narrow windows ----
+   The robot stands above the text there. The same condition is in journey.js and journey.css. */
+@media(max-width:1000px), (max-width:1300px) and (max-aspect-ratio:1/1) {
+  #hero-name {
+    font-size: clamp(2.8rem, 9vw, 5.6rem)
+  }
+
+  .callouts,
+  .reg-marks {
+    display: none
+  }
+
+  #hero {
+    display: block;
+    height: auto;
+    padding-top: calc(72px + 50svh)
+  }
+
+  .hero-stats {
+    position: static;
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+    padding: 0
+  }
+
+  .hero-stats div,
+.hero-stats div:first-child {
+    padding: 16px 7vw
+  }
+
+  .hero-stats div:nth-child(n + 3) {
+    border-top: 1px solid var(--line)
+  }
+
+  .hero-stats div:nth-child(odd) {
+    border-left: 0
+  }
+
+  .hero-content {
+    max-width: none;
+    padding: 24px 7vw 40px;
+    text-align: center
+  }
+
+  #hero-subtitle {
+    margin: 0 auto
+  }
+
+  .hero-buttons {
+    justify-content: center
+  }
+
+  /* as wide as its text, so the pulsing ring stays on the green dot */
+  .hero-status {
+    width: fit-content;
+    margin-inline: auto
+  }
+
+  .hero-buttons .magnetic-btn {
+    padding: 13px 18px
   }
 }
 
@@ -2488,7 +2498,7 @@ button.tool[aria-pressed="true"] {
   to { transform: translateY(100vh); opacity: 0 }
 }
 
-@media(max-width:768px) {
+@media(max-width:1000px), (max-width:1300px) and (max-aspect-ratio:1/1) {
   .drawing {
     left: 50%;
     top: 72px;
@@ -2554,6 +2564,8 @@ button.tool[aria-pressed="true"] {
 .landed .hero-content>:nth-child(3) { animation-delay: .18s }
 .landed .hero-content>:nth-child(4) { animation-delay: .26s }
 .landed .hero-content>:nth-child(5) { animation-delay: .34s }
+
+.landed .hero-content>.project-strip { animation: rise .9s .42s cubic-bezier(.16, 1, .3, 1) backwards }
 
 .landed .hero-stats {
   animation: rise .9s .45s cubic-bezier(.16, 1, .3, 1) backwards
@@ -3053,10 +3065,6 @@ button.tool:hover {
 }
 
 @media(max-width:768px) {
-  .reg-marks {
-    display: none
-  }
-
   #nav-links {
     border-left: 1px solid var(--line)
   }
@@ -3168,5 +3176,341 @@ button.tool:hover {
 
   .contact-still {
     top: -222px
+  }
+}
+
+/* ========== SMALL LINE DRAWINGS ========== */
+/* b: the thing itself, k: details, g: ground, j: joints, w: thick, d: dashed, p: paper inside, f: filled */
+.mini {
+  display: block;
+  stroke: var(--ink);
+  stroke-width: 1.7
+}
+
+.mini .g { stroke: #A4A8AF }
+.mini .b { stroke: var(--blue); stroke-width: 2.2 }
+.mini .w { stroke-width: 4.6 }
+.mini .d { stroke-width: 1.5; stroke-dasharray: 1.5 4 }
+.mini .b.d { stroke-width: 2; stroke-dasharray: 4 4 }
+.mini .j { fill: var(--bg); stroke: var(--blue); stroke-width: 2 }
+.mini .p { fill: var(--bg) }
+.mini .f { fill: var(--blue); stroke: none }
+
+/* ========== PROJECT STRIP ========== */
+/* The four main projects on the landing, drawn like the title block of an engineering sheet.
+   It ends before the rings around the robot, and adapts to the width that is left. */
+.project-strip {
+  container-type: inline-size;
+  width: min(560px, 52vw - .23 * (100svh - 96px) - 28px);
+  margin-top: 28px
+}
+
+.project-strip ul {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  border: 1px solid #85857F;
+  background: var(--bg)
+}
+
+.project-strip li+li {
+  border-left: 1px solid var(--line)
+}
+
+.project-strip a {
+  display: block;
+  height: 100%;
+  padding: 12px 12px 10px;
+  line-height: 1.35;
+  transition: background-color .2s, color .2s
+}
+
+.project-strip .mini {
+  width: 100%;
+  max-width: 104px;
+  height: 52px;
+  margin-bottom: 10px
+}
+
+.project-strip strong {
+  display: block;
+  font-size: .97rem;
+  font-weight: 600;
+  white-space: nowrap
+}
+
+.project-strip span {
+  font-size: .9rem;
+  color: var(--muted)
+}
+
+.project-strip a:hover {
+  background: var(--raised);
+  color: var(--blue)
+}
+
+@container (max-width: 520px) {
+  .project-strip a { padding-inline: 10px }
+  .project-strip strong { font-size: .9rem }
+}
+
+/* Two by two where four do not fit, as on phones */
+@container (max-width: 470px) {
+  .project-strip ul { grid-template-columns: 1fr 1fr }
+  .project-strip li:nth-child(odd) { border-left: 0 }
+  .project-strip li:nth-child(n + 3) { border-top: 1px solid var(--line) }
+}
+
+/* Beside the robot two rows of drawings only fit in a high window */
+@media(min-width:1001px) and (max-height:849px) {
+  @container (max-width: 470px) {
+    .project-strip .mini { display: none }
+  }
+}
+
+@media(max-width:1000px), (max-width:1300px) and (max-aspect-ratio:1/1) {
+  .project-strip {
+    width: min(100%, 460px);
+    margin-inline: auto;
+    text-align: left
+  }
+}
+
+@media(max-width:480px) {
+  .hero-buttons { gap: 10px }
+  .hero-buttons .magnetic-btn { padding: 13px 14px }
+  .hero-status { max-width: 220px; line-height: 1.4; text-align: left }
+  .hero-status::before { flex: none }
+}
+
+/* Low windows */
+@media(min-width:1001px) and (max-height:690px) {
+  .hero-buttons { margin-top: 22px }
+  .hero-status,
+  .project-strip { margin-top: 18px }
+  .project-strip .mini { height: 38px; margin-bottom: 6px }
+  .callouts a { font-size: .9rem; line-height: 1.35 }
+  .callouts em { margin-top: 2px }
+}
+
+@media(min-width:1001px) and (max-height:620px) {
+  .project-strip .mini { display: none }
+}
+
+/* ========== SKILLS ON PHONES AND TABLETS ========== */
+/* main.js moves the answer into the group of the tapped tool */
+.tool-group .tool-readout {
+  margin-top: 20px;
+  padding: 18px 0 0;
+  border: 0;
+  border-top: 2px solid var(--blue);
+  border-radius: 0;
+  background: none
+}
+
+.tool-group .tool-readout,
+.tool-group .tool-readout:hover {
+  border-color: var(--blue);
+  box-shadow: none
+}
+
+.tool-group .tool-readout ul {
+  display: block
+}
+
+.tool-group .tool-readout h3 {
+  margin: 0;
+  font-size: 1.35rem
+}
+
+@media(min-width:769px) and (max-width:1024px) {
+  .tool-group:nth-child(5):last-child {
+    grid-column: 1 / -1
+  }
+}
+
+/* ========== ACHIEVEMENTS ========== */
+.wins {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 48px
+}
+
+.win {
+  overflow: hidden
+}
+
+.win-art {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 236px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--line);
+  background: var(--drawing)
+}
+
+.win-art svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 100%;
+  font: 700 30px var(--font)
+}
+
+.win-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover
+}
+
+.win-art p {
+  margin-top: 10px;
+  font-size: .92rem;
+  color: var(--muted)
+}
+
+.win-text {
+  padding: 26px 28px 24px
+}
+
+.win-text h3 {
+  font-size: 1.6rem;
+  line-height: 1.25
+}
+
+.win-text .timeline-date {
+  margin-bottom: 14px
+}
+
+.win-text li {
+  position: relative;
+  margin-bottom: 7px;
+  padding-left: 18px;
+  color: var(--muted)
+}
+
+.win-text li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: .62em;
+  width: 7px;
+  height: 7px;
+  background: var(--gold)
+}
+
+.awards {
+  margin-top: 24px;
+  border: 1px solid #85857F;
+  background: var(--bg)
+}
+
+.awards h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 14px;
+  padding: 14px 24px;
+  border-bottom: 1px solid #85857F;
+  font-size: 1.1rem
+}
+
+.awards h3 span {
+  font-size: .95rem;
+  font-weight: 400;
+  color: var(--muted)
+}
+
+.awards ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr)
+}
+
+.awards li {
+  padding: 22px 24px
+}
+
+.awards li+li {
+  border-left: 1px solid var(--line)
+}
+
+.awards .mini {
+  width: 104px;
+  height: 56px;
+  margin-bottom: 16px
+}
+
+.awards strong {
+  display: block;
+  font-size: 1.05rem;
+  line-height: 1.35
+}
+
+.awards li span {
+  display: block;
+  margin-top: 4px;
+  font-size: .97rem;
+  line-height: 1.45;
+  color: var(--muted)
+}
+
+@media(max-width:1024px) {
+  .awards ul {
+    grid-template-columns: 1fr 1fr
+  }
+
+  .awards li:nth-child(odd) {
+    border-left: 0
+  }
+
+  .awards li:nth-child(n + 3) {
+    border-top: 1px solid var(--line)
+  }
+}
+
+@media(max-width:768px) {
+  .wins {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 32px
+  }
+
+  .win-art {
+    height: 190px;
+    padding: 16px 20px
+  }
+
+  .win-text {
+    padding: 20px
+  }
+
+  .awards h3 {
+    padding: 14px 20px
+  }
+
+  .awards ul {
+    grid-template-columns: minmax(0, 1fr)
+  }
+
+  .awards li {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 16px;
+    align-items: center;
+    padding: 18px 20px
+  }
+
+  .awards li+li {
+    border-left: 0;
+    border-top: 1px solid var(--line)
+  }
+
+  .awards .mini {
+    width: 84px;
+    height: 46px;
+    margin: 0
   }
 }

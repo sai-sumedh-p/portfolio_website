@@ -186,7 +186,19 @@ document.getElementById('main-nav').addEventListener('focusout', function (e) {
   var tools = document.querySelectorAll('.tool-board button.tool');
   if (!tools.length) return;
   var list = document.getElementById('tool-projects');
+  var board = document.querySelector('.tool-board'), answer = board.querySelector('.tool-readout'), current;
+  // On phones and tablets the answer opens inside the group of the tapped tool, where it is in view
+  var small = matchMedia('(max-width: 1024px)');
+  function place() {
+    var home = small.matches ? current.closest('.tool-group') : board, top = current.getBoundingClientRect().top;
+    if (answer.parentElement === home) return;
+    home.append(answer);
+    scrollBy({ top: current.getBoundingClientRect().top - top, behavior: 'instant' }); // the tapped tool stays where it was
+  }
+  small.addEventListener('change', place);
   function show(tool) {
+    current = tool;
+    place();
     tools.forEach(function (t) { t.setAttribute('aria-pressed', t === tool); });
     document.getElementById('tool-name').textContent = tool.textContent;
     list.replaceChildren.apply(list, tool.dataset.used.split('|').map(function (entry) {
@@ -199,7 +211,7 @@ document.getElementById('main-nav').addEventListener('focusout', function (e) {
   }
   tools.forEach(function (tool) {
     tool.addEventListener('click', function () { show(tool); });
-    tool.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') show(tool); });
+    tool.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse' && !small.matches) show(tool); });
   });
   show(Array.prototype.find.call(tools, function (t) { return t.textContent === 'Python'; }));
 })();

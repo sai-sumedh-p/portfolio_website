@@ -131,7 +131,7 @@
   }
 }
 
-@media(max-width:768px) {
+@media(max-width:1000px), (max-width:1300px) and (max-aspect-ratio:1/1) {
   .robot-stage .robot-still {
     left: 50%;
     top: 72px;
@@ -189,13 +189,24 @@
   visibility: hidden
 }
 
+@media(min-width:1001px) and (min-aspect-ratio:1/1), (min-width:1301px) {
+  .project-strip {
+    transition: opacity .25s, visibility .25s
+  }
+
+  .scrolled .project-strip {
+    opacity: 0;
+    visibility: hidden
+  }
+}
+
 .scrolled .glitch,
 .scrolled .glitch::before,
 .scrolled .glitch::after {
   animation-play-state: paused
 }
 
-@media(min-width:769px) {
+@media(min-width:1001px) and (min-aspect-ratio:1/1), (min-width:1301px) {
   .journey .hero-stats {
     position: fixed;
     transition: transform .45s cubic-bezier(.4, 0, .2, 1), visibility .45s

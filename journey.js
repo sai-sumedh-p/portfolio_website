@@ -6,6 +6,8 @@
   if (!journey || !frame) return;
   var still = journey.querySelector('.robot-still'), beats = journey.querySelectorAll('.beat');
   var stops = [];
+  // Phones, upright tablets and narrow windows. The same condition is in style.css and journey.css.
+  var tall = matchMedia('(max-width:1000px), (max-width:1300px) and (max-aspect-ratio:1/1)');
 
   var WIDE = [
     { turn: 0, size: 1, x: 0.09, y: 0 }, // y is worked out in measure()
@@ -22,10 +24,10 @@
   var DRIFT = 16; // the robot keeps turning this much while the text is standing still
 
   function measure() {
-    var h = innerHeight, poses = innerWidth > 768 ? WIDE : PHONE;
+    var h = innerHeight, poses = tall.matches ? PHONE : WIDE;
     PHONE[0].y = 72 / h - 0.25; // the upper half of the screen, below the menu
     WIDE[0].y = -48 / h;        // the middle of the space above the bar of results
-    var unit = 2 * (innerWidth > 768 ? (h - 96) / h : 1);
+    var unit = 2 * (tall.matches ? 1 : (h - 96) / h);
     var at = function (y, p, turn) { stops.push({ at: y, turn: (p.turn + turn) * Math.PI / 180, zoom: p.size * unit, x: p.x, y: p.y }); };
     stops = [];
     at(0, poses[0], 0);
@@ -49,8 +51,8 @@
     t = t * t * (3 - 2 * t);
     var mix = function (k) { return a[k] + (b[k] - a[k]) * t; };
     frame.contentWindow.postMessage({ type: 'pose', turn: mix('turn'), zoom: mix('zoom'), x: mix('x'), y: mix('y') }, '*');
-    // On phones the landing text slides up over the robot, so the robot steps back until the text has passed
-    if (innerWidth <= 768) {
+    // There the landing text slides up over the robot, so the robot steps back until the text has passed
+    if (tall.matches) {
       var h = innerHeight, next = beats[0].offsetTop;
       journey.querySelector('.robot-stage').style.opacity = Math.max(0, Math.min(1, y < next - h * 0.6 ? 1 - (y - h * 0.04) / (h * 0.2) : 1 - (next - h * 0.25 - y) / (h * 0.35)));
     }
