@@ -284,27 +284,30 @@
   }
 
   // While the page still shows a picture of the robot, see how fast this device draws the real one.
-  // Slow twice: draw fewer pixels. Still far too slow three times: the page keeps the picture.
-  // One slow result means little, because any computer is busy for a moment after loading.
+  // Slow twice: draw fewer pixels. Still far too slow three times, or hopeless: the page keeps the
+  // picture. One slow result means little, because any computer is busy for a moment after loading.
   var lowered = false, slowResults = 0;
+  // Safari draws a frame like this one only 30 times a second, however fast the device is
+  var safari = /AppleWebKit/.test(navigator.userAgent) && !/Chrome/.test(navigator.userAgent);
   function testSpeed() {
-    var times = [], last = 0;
+    var times = [], total = 0, last = 0;
     nextFrame(function sample(now) {
-      if (last) times.push(now - last);
+      if (last) { times.push(now - last); total += now - last; }
       last = now;
-      if (times.length < 15) { nextFrame(sample); return; }
-      var usual = times.sort(function (a, b) { return a - b; })[7];
-      if (usual < (lowered ? 45 : 24)) return tell({ type: 'speed', good: true });
+      if (times.length < 15 && (times.length < 4 || total < 1000)) { nextFrame(sample); return; }
+      var usual = times.sort(function (a, b) { return a - b; })[times.length >> 1];
+      if (usual < (lowered ? 45 : safari ? 40 : 24)) return tell({ type: 'speed', good: true });
       slowResults++;
+      if (usual > 150 || (lowered && slowResults === 3)) {
+        stopped = true;
+        app.renderMode = 'manual';
+        return tell({ type: 'speed', good: false });
+      }
       if (!lowered && slowResults === 2) {
         lowered = true;
         slowResults = 0;
         density = Math.max(0.6, density * Math.min(0.7, Math.sqrt(16 / usual)));
         view.style.width = --span + 'px'; // a new size makes Spline apply it
-      } else if (lowered && slowResults === 3) {
-        stopped = true;
-        app.renderMode = 'manual';
-        return tell({ type: 'speed', good: false });
       }
       setTimeout(testSpeed, 500);
     });

@@ -54,6 +54,7 @@
 }
 
 .bench {
+  scroll-margin-top: 140px; /* the menu, some air, and the 48px it still slides up */
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr)
 }
 

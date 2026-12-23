@@ -360,6 +360,7 @@ var loadScene = (function () {
     });
   }
 
+  // Building a robot can make the page pause for a moment, so the contact robot waits until nobody scrolls
   function whenCalm(then) {
     var timer = setTimeout(done, 250);
     function wait() { clearTimeout(timer); timer = setTimeout(done, 250); }
@@ -371,6 +372,7 @@ var loadScene = (function () {
     var files = [getEngine(), getScene(frame.dataset.scene)], visible = true;
     if (frame.dataset.style === 'hero') { heroSteps.engine = files[0]; heroSteps.model = files[1]; }
     files = Promise.all(files);
+    var calm = frame.dataset.style === 'hero' ? function (then) { then(); } : whenCalm;
     var started = false;
     return new Promise(function (resolve, reject) {
       files.catch(reject);
@@ -381,7 +383,9 @@ var loadScene = (function () {
         if (m.type === 'hello') {
           if (started) return; // it repeats this until it gets an answer
           started = true;
-          files.then(function (f) { send({ type: 'start', engine: f[0], scene: f[1], style: frame.dataset.style }, [f[1]]); }, function () {});
+          files.then(function (f) {
+            calm(function () { send({ type: 'start', engine: f[0], scene: f[1], style: frame.dataset.style }, [f[1]]); });
+          }, function () {});
         } else if (m.type === 'fetch') {
           fetch(m.url.replace(/^https:\/\/(unpkg\.com|cdn\.spline\.design)\/(?=@splinetool\/runtime@)/, HOSTS[0])).catch(function () { return fetch(m.url); }).then(function (res) {
             return res.arrayBuffer().then(function (body) {
@@ -389,9 +393,7 @@ var loadScene = (function () {
             });
           }).catch(function () { send({ type: 'fetched', id: m.id, url: m.url }); });
         } else if (m.type === 'prepared') {
-          // The first picture can make the page pause for a moment, so the contact robot waits until nobody is scrolling
-          var draw = function () { send({ type: 'draw' }); };
-          if (frame.dataset.style === 'hero') draw(); else whenCalm(draw);
+          calm(function () { send({ type: 'draw' }); });
         } else if (m.type === 'ready') {
           send({ type: 'visible', value: visible }); // it may have left the screen while loading
           // If the page is open already, it first fades in over its picture

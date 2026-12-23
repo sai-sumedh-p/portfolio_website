@@ -2379,11 +2379,13 @@ button.tool[aria-pressed="true"] {
   transition: opacity .6s
 }
 
+/* Browsers hold back a frame that is fully transparent or fully covered: one picture per second.
+   This 1% cannot be seen, but it lets a robot get ready at full speed while something else shows. */
 .scene {
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0
+  opacity: .01
 }
 
 .scene.live {
@@ -2550,6 +2552,11 @@ button.tool[aria-pressed="true"] {
 .is-loading .hero-content>*,
 .is-loading .hero-stats {
   opacity: 0
+}
+
+/* Not fully closed, for the same reason as .scene above */
+.is-loading .paper {
+  opacity: .999
 }
 
 .landed .hero-content>* {
