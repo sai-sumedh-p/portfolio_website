@@ -7,16 +7,16 @@
   <title>Coursework and Labs — Sai Sumedh P</title>
   <meta name="description" content="End-semester projects and lab work by Sai Sumedh P.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <meta name="theme-color" content="#0b1526">
+  <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
   <nav id="main-nav" aria-label="Main">
-    <a href="index.html" class="nav-logo">Sai Sumedh P</a>
+    <a href="index.html" class="nav-logo">SSP<span class="accent">.</span></a>
     <button id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
@@ -29,6 +29,8 @@
   </nav>
 
   <main class="section page" id="main">
+    <div class="ambient-glow ambient-glow-1"></div>
+    <div class="section-grid"></div>
     <a href="index.html#projects" class="back-link">← Back to projects</a>
     <div class="section-header">
       <h1>Coursework &amp; Labs</h1>
@@ -36,16 +38,16 @@
     </div>
     <h2 class="page-heading">End-semester projects</h2>
     <div class="card-grid">
-      <article class="project-card reveal-scale">
+      <article class="project-card glass reveal-scale">
         <div class="card-body">
           <span class="project-meta">Data Science</span>
           <h3>Stock Market Analysis Platform</h3>
           <p>A team of five compared ML models on a large dataset and deployed the final one as a self-updating website.</p>
           <ul class="tags"><li>Python</li><li>Pandas</li><li>scikit-learn</li></ul>
-          <div class="card-links"><a href="https://sai-sumedh-p.github.io/data-science-end-sem-project/" target="_blank" rel="noopener noreferrer" class="btn outline small">Live site</a><a href="https://github.com/sai-sumedh-p/data-science-end-sem-project" target="_blank" rel="noopener noreferrer" class="btn outline small">GitHub</a></div>
+          <div class="card-links"><a href="https://sai-sumedh-p.github.io/data-science-end-sem-project/" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">Live site</a><a href="https://github.com/sai-sumedh-p/data-science-end-sem-project" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">GitHub</a></div>
         </div>
       </article>
-      <article class="project-card reveal-scale">
+      <article class="project-card glass reveal-scale">
         <div class="card-body">
           <span class="project-meta">Additive Manufacturing</span>
           <h3>Centrifugal Spraying System</h3>
@@ -53,7 +55,7 @@
           <ul class="tags"><li>Fusion 360</li><li>3D Printing</li></ul>
         </div>
       </article>
-      <article class="project-card reveal-scale">
+      <article class="project-card glass reveal-scale">
         <div class="card-body">
           <span class="project-meta">Control Systems</span>
           <h3>Line-Following Robot</h3>
@@ -61,7 +63,7 @@
           <ul class="tags"><li>Arduino</li><li>PID</li><li>Sensors</li></ul>
         </div>
       </article>
-      <article class="project-card reveal-scale">
+      <article class="project-card glass reveal-scale">
         <div class="card-body">
           <span class="project-meta">Python</span>
           <h3>Crop Leaf Disease Detection</h3>
@@ -69,7 +71,7 @@
           <ul class="tags"><li>Python</li><li>OpenCV</li></ul>
         </div>
       </article>
-      <article class="project-card reveal-scale">
+      <article class="project-card glass reveal-scale">
         <div class="card-body">
           <span class="project-meta">Computer Aided Drafting</span>
           <h3>Diesel Engine Reverse Engineering</h3>
@@ -80,7 +82,7 @@
     </div>
     <h2 class="page-heading">Labs</h2>
     <div class="card-grid">
-      <article class="project-card large reveal-scale">
+      <article class="project-card glass large reveal-scale">
         <div class="card-body">
           <span class="project-meta">Robotics lab</span>
           <h3>Robot Kinematics</h3>
@@ -91,10 +93,10 @@
             <li>A 3-link arm following a line and a circle</li>
           </ul>
           <ul class="tags"><li>MATLAB</li><li>Robotics System Toolbox</li></ul>
-          <div class="card-links"><a href="https://github.com/sai-sumedh-p/embedded/tree/main/robotics" target="_blank" rel="noopener noreferrer" class="btn outline small">Code</a></div>
+          <div class="card-links"><a href="https://github.com/sai-sumedh-p/embedded/tree/main/robotics" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">Code</a></div>
         </div>
       </article>
-      <article class="project-card large reveal-scale">
+      <article class="project-card glass large reveal-scale">
         <div class="card-body">
           <span class="project-meta">Robotics lab</span>
           <h3>Robot Dynamics and Control</h3>
@@ -104,7 +106,7 @@
             <li>Open-loop, PID and computed-torque control</li>
           </ul>
           <ul class="tags"><li>MATLAB</li><li>Simulink</li></ul>
-          <div class="card-links"><a href="https://github.com/sai-sumedh-p/embedded/tree/main/robotics" target="_blank" rel="noopener noreferrer" class="btn outline small">Code</a></div>
+          <div class="card-links"><a href="https://github.com/sai-sumedh-p/embedded/tree/main/robotics" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">Code</a></div>
         </div>
       </article>
     </div>

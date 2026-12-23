@@ -7,16 +7,16 @@
   <title>Ongoing Projects — Sai Sumedh P</title>
   <meta name="description" content="Projects Sai Sumedh P is building right now.">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/marcellus.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/hanken-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <meta name="theme-color" content="#0b1526">
+  <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#000000">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
+  <canvas id="particles-canvas" aria-hidden="true"></canvas>
   <nav id="main-nav" aria-label="Main">
-    <a href="index.html" class="nav-logo">Sai Sumedh P</a>
+    <a href="index.html" class="nav-logo">SSP<span class="accent">.</span></a>
     <button id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
       <span></span><span></span><span></span>
     </button>
@@ -29,13 +29,15 @@
   </nav>
 
   <main class="section page" id="main">
+    <div class="ambient-glow ambient-glow-1"></div>
+    <div class="section-grid"></div>
     <a href="index.html#projects" class="back-link">← Back to projects</a>
     <div class="section-header">
       <h1>Ongoing Projects</h1>
       <p class="page-intro">Work in progress. Plans and unfinished parts are labelled as such.</p>
     </div>
     <div class="card-grid">
-      <article class="project-card large reveal-scale">
+      <article class="project-card glass large reveal-scale">
         <div class="card-body">
           <span class="project-meta">Team of 4 · Due March 2027</span>
           <h2 class="card-title">Vision-Guided SO-ARM101 Robot Arm</h2>
@@ -45,7 +47,7 @@
             <li>Simulated in NVIDIA Isaac Sim, with ROS 2 and MoveIt 2 controlling the real arm.</li>
           </ul>
           <ul class="tags"><li>ROS 2</li><li>MoveIt 2</li><li>Isaac Sim</li><li>LeRobot</li><li>YOLO</li></ul>
-          <div class="card-links"><a href="https://github.com/sai-sumedh-p/so101-vla-ros2" target="_blank" rel="noopener noreferrer" class="btn outline small">GitHub</a></div>
+          <div class="card-links"><a href="https://github.com/sai-sumedh-p/so101-vla-ros2" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">GitHub</a></div>
         </div>
       </article>
     </div>
