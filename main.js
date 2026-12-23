@@ -290,3 +290,17 @@ document.querySelectorAll('a[href^="#"]').forEach(function (a) {
     if (target) target.scrollIntoView({ behavior: 'smooth' });
   });
 });
+
+// ========== LANYARD ID CARD ==========
+(function initLanyard() {
+  var stage = document.getElementById('lanyard');
+  if (!stage) return;
+  // Loaded only when the About section is close; the flat card image stays if 3D is unavailable
+  new IntersectionObserver(function (entries, observer) {
+    if (!entries.some(function (e) { return e.isIntersecting; })) return;
+    observer.disconnect();
+    import('./lanyard/lanyard.min.js')
+      .then(function (m) { return m.mountLanyard(stage); })
+      .catch(function (err) { console.warn('3D ID card unavailable, showing the flat card.', err); });
+  }, { rootMargin: '600px' }).observe(stage);
+})();

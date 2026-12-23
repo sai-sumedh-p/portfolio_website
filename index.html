@@ -100,22 +100,16 @@
       <h2>Who I Am</h2>
     </div>
     <div class="about-grid">
-      <div class="about-left reveal-left">
-        <div class="glass-card profile-card">
-          <div class="profile-img-wrap">
-            <div class="profile-img-placeholder">
-              <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="#00d4ff" stroke-width="1"
-                opacity="0.6">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21v-1a6 6 0 0112 0v1" />
-              </svg>
-            </div>
-            <div class="profile-glow"></div>
-          </div>
-          <div class="profile-badges">
-            <span class="badge badge-green"><span class="pulse-dot"></span>Open to Opportunities</span>
-            <span class="badge badge-blue"><span class="pulse-dot blue"></span>Building in Public</span>
-          </div>
+      <div class="about-left">
+        <div class="lanyard-stage" id="lanyard">
+          <img class="lanyard-fallback" src="lanyard/card-front.jpg" alt="ID card of Sai Sumedh P" width="472" height="714">
+          <canvas aria-hidden="true"></canvas>
+          <div class="lanyard-handle" role="button" tabindex="0" aria-label="ID card of Sai Sumedh P. Press Enter to flip it."></div>
+        </div>
+        <p class="lanyard-hint">Drag to swing · Tap to flip</p>
+        <div class="profile-badges">
+          <span class="badge badge-green"><span class="pulse-dot"></span>Open to Opportunities</span>
+          <span class="badge badge-blue"><span class="pulse-dot blue"></span>Building in Public</span>
         </div>
       </div>
       <div class="about-right reveal-right">

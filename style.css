@@ -564,57 +564,78 @@ spline-viewer::part(logo) {
   margin-top: 60px
 }
 
-.profile-card {
-  text-align: center
-}
-
-.profile-img-wrap {
+/* The stage reaches up past the heading so the strap hangs from the top of the section */
+.lanyard-stage {
   position: relative;
-  width: 200px;
-  height: 200px;
-  margin: 0 auto 24px;
-  border-radius: 50%;
-  overflow: hidden
+  height: 720px;
+  margin: -290px -320px 0;
+  pointer-events: none
 }
 
-.profile-img-placeholder {
-  width: 200px;
-  height: 200px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, rgba(129, 140, 248, 0.1), rgba(167, 139, 250, 0.05));
-  display: flex;
-  align-items: center;
-  justify-content: center
-}
-
-.profile-img-placeholder svg {
-  stroke: var(--blue)
-}
-
-.profile-glow {
+.lanyard-stage canvas {
   position: absolute;
-  inset: -4px;
-  border-radius: 50%;
-  border: 2px solid var(--blue);
-  animation: glowPulse 3s ease-in-out infinite
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .4s
 }
 
-@keyframes glowPulse {
+.lanyard-stage.ready canvas {
+  opacity: 1
+}
 
-  0%,
-  100% {
-    box-shadow: 0 0 10px var(--blue), 0 0 30px rgba(129, 140, 248, 0.2)
-  }
+.lanyard-fallback {
+  position: absolute;
+  left: 50%;
+  bottom: 40px;
+  width: 225px;
+  height: auto;
+  transform: translateX(-50%);
+  border-radius: 12px
+}
 
-  50% {
-    box-shadow: 0 0 20px var(--blue), 0 0 60px rgba(129, 140, 248, 0.4)
-  }
+.lanyard-stage.ready .lanyard-fallback {
+  display: none
+}
+
+.lanyard-handle {
+  position: absolute;
+  top: 0;
+  left: 0;
+  border-radius: 12px;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none
+}
+
+.lanyard-stage.ready .lanyard-handle {
+  pointer-events: auto
+}
+
+.lanyard-handle:active {
+  cursor: grabbing
+}
+
+.lanyard-handle:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 6px
+}
+
+.lanyard-hint {
+  text-align: center;
+  font-size: .75rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--muted)
 }
 
 .profile-badges {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  align-items: center;
   margin-top: 16px
 }
 
@@ -1452,29 +1473,48 @@ spline-viewer::part(logo) {
 
 @media(max-width:768px) {
   #nav-toggle {
-    display: flex
+    display: flex;
+    position: relative;
+    z-index: 1
+  }
+
+  /* Off-screen glows and menus would otherwise widen the page on phones */
+  .section {
+    overflow: clip
   }
 
   #nav-links {
+    display: none;
     position: fixed;
     top: 0;
-    right: -100%;
+    right: 0;
     width: 70vw;
     height: 100vh;
     flex-direction: column;
     background: var(--surface);
     padding: 80px 40px;
-    gap: 24px;
-    transition: right .4s
+    gap: 24px
   }
 
   #nav-links.open {
-    right: 0
+    display: flex;
+    animation: menuIn .3s ease-out
+  }
+
+  @keyframes menuIn {
+    from {
+      opacity: 0
+    }
   }
 
   .about-grid {
     grid-template-columns: 1fr;
     gap: 40px
+  }
+
+  .lanyard-stage {
+    height: 520px;
+    margin: -40px 0 0
   }
 
   .bento-grid {
