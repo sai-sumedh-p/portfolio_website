@@ -2,9 +2,11 @@
    so building the scene (which can take a second) never freezes the page around it.
    The frame cannot use the browser cache, so the page downloads everything and passes it in. */
 (function () {
-  // Very dense screens have up to four times the pixels, more than most laptops can redraw smoothly.
-  // Spline reads the density from here. If drawing is still slow, follow() lowers it step by step.
-  var screenDensity = window.devicePixelRatio, density = Math.min(screenDensity, 1.5);
+  // Drawing too many pixels is what makes a laptop stutter, and dense screens have four times as many.
+  // So the robot gets a fixed budget. Spline reads the density from here. It only changes in
+  // testSpeed(), before the robot is shown, because a change freezes the picture for a moment.
+  var BUDGET = 700000, screenDensity = window.devicePixelRatio;
+  var density = Math.min(screenDensity, 1.5, Math.sqrt(BUDGET / (Math.min(innerWidth, innerHeight * 0.98) * innerHeight || BUDGET)));
   Object.defineProperty(window, 'devicePixelRatio', { get: function () { return density; } });
   var tell = function (message, transfer) { parent.postMessage(message, '*', transfer); };
   var realFetch = window.fetch.bind(window), waiting = new Map(), lastId = 0;
@@ -41,7 +43,7 @@
     // Skip drawing while off screen. Don't use stop()/play(): they replay the scene's intro.
     visible: function (m) {
       var app = viewer && viewer._spline;
-      if (!app || !app.renderMode) return;
+      if (!app || !app.renderMode || stopped) return;
       if (!m.value && normalMode === null) {
         normalMode = app.renderMode;
         app.renderMode = 'manual';
@@ -74,23 +76,11 @@
     viewer.style.width = wide + 'px';
     viewer.style.left = (innerWidth - wide) / 2 + 'px';
   }
-  // While the robot moves, compare the usual time between pictures with the best this screen can do
-  var times = [];
-  function watchSpeed(ms) {
-    if (ms > 200) return; // the tab was in the background
-    times.push(ms);
-    if (times.length < 60) return;
-    times.sort(function (a, b) { return a - b; });
-    var best = Math.max(6.9, Math.min(16.7, times[6])), usual = times.reduce(function (a, b) { return a + b; }) / 60;
-    times = [];
-    if (usual < best * 1.7 || density <= 1) return;
-    density = Math.max(1, density - 0.25);
-    viewer.style.width = --span + 'px'; // a new size makes Spline apply it
-  }
-
   var goal, pose, bot, lens, before = 0;
   var drawn = false; // isLit() needs the original view, so the robot only moves after that
+  var stopped = false; // this device shows the picture instead
   function follow(now) {
+    if (stopped) return;
     requestAnimationFrame(follow);
     var app = viewer && viewer._spline, camera = app && app._camera;
     if (!camera || !drawn) return;
@@ -106,9 +96,8 @@
       };
     }
     // Glide towards the goal, so uneven scrolling still looks smooth
-    var ease = 1 - Math.exp(-Math.min((now - before) / 1000, 0.05) * 22), moved = 0;
-    for (var k in pose) { var step = (goal[k] - pose[k]) * ease; pose[k] += step; moved += Math.abs(step); }
-    if (moved > 0.0005) watchSpeed(now - before);
+    var ease = 1 - Math.exp(-Math.min((now - before) / 1000, 0.05) * 22);
+    for (var k in pose) pose[k] += (goal[k] - pose[k]) * ease;
     before = now;
     if (Math.abs(span - Math.min(innerWidth, Math.round(innerHeight * 0.98))) > 9) fitWindow();
     viewer.style.transform = 'translateX(' + pose.x * innerWidth + 'px)';
@@ -125,7 +114,7 @@
   // Clears the sheet and returns a function that finds where a point of the scene is on screen
   function newSheet(camera) {
     if (!sheet) { sheet = document.createElement('canvas'); document.body.prepend(sheet); pen = sheet.getContext('2d'); }
-    var dpr = Math.min(screenDensity, 1.5);
+    var dpr = Math.min(screenDensity, weak ? 1 : 1.25);
     W = innerWidth; H = innerHeight;
     if (sheet.width !== Math.round(W * dpr) || sheet.height !== Math.round(H * dpr)) { sheet.width = Math.round(W * dpr); sheet.height = Math.round(H * dpr); }
     pen.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -202,6 +191,34 @@
       canvas.removeEventListener('rendered', check);
       drawn = true;
       tell({ type: 'ready' });
+      if (style === 'hero') setTimeout(testSpeed, 600); else tell({ type: 'speed', good: true });
+    });
+  }
+
+  // While the page still shows a picture of the robot, see how fast this device draws the real one.
+  // Slow twice: draw fewer pixels. Still far too slow three times: the page keeps the picture.
+  // One slow result means little, because any computer is busy for a moment after loading.
+  var weak = false, slowResults = 0;
+  function testSpeed() {
+    var times = [], last = 0;
+    requestAnimationFrame(function sample(now) {
+      if (last) times.push(now - last);
+      last = now;
+      if (times.length < 24) { requestAnimationFrame(sample); return; }
+      var usual = times.sort(function (a, b) { return a - b; })[12];
+      if (usual < (weak ? 45 : 24)) return tell({ type: 'speed', good: true });
+      slowResults++;
+      if (!weak && slowResults === 2) {
+        weak = true;
+        slowResults = 0;
+        density *= 0.7;
+        viewer.style.width = --span + 'px'; // a new size makes Spline apply it
+      } else if (weak && slowResults === 3) {
+        stopped = true;
+        viewer._spline.renderMode = 'manual';
+        return tell({ type: 'speed', good: false });
+      }
+      setTimeout(testSpeed, 700);
     });
   }
 

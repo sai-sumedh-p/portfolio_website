@@ -41,6 +41,7 @@
   function send() {
     queued = false;
     var y = scrollY - journey.offsetTop;
+    document.documentElement.classList.toggle('scrolled', y > 20);
     if (y > journey.offsetHeight) return;
     var i = 1;
     while (i < stops.length - 1 && stops[i].at < y) i++;
@@ -53,8 +54,12 @@
       var h = innerHeight, next = beats[0].offsetTop;
       journey.querySelector('.robot-stage').style.opacity = Math.max(0, Math.min(1, y < next - h * 0.6 ? 1 - (y - h * 0.04) / (h * 0.2) : 1 - (next - h * 0.25 - y) / (h * 0.35)));
     }
-    // The still picture only fits the landing
-    if (!frame.classList.contains('live')) still.style.opacity = Math.max(0, 1 - y / (innerHeight * 0.4));
+    // Until the live robot is there, and on devices too slow for it, the picture takes the same path
+    if (!frame.classList.contains('live')) {
+      var start = stops[0];
+      still.style.transform = 'translate(-50%, 0) translate(' + (mix('x') - start.x) * innerWidth + 'px, ' +
+        (mix('y') - start.y) * innerHeight + 'px) scale(' + mix('zoom') / start.zoom + ')';
+    }
   }
   function queue() { if (!queued) { queued = true; requestAnimationFrame(send); } }
 

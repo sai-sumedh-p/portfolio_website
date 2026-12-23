@@ -328,6 +328,7 @@ var loadScene = (function () {
     var engine = getViewer(), model = getScene(frame.dataset.scene);
     if (frame.dataset.style === 'hero') { heroSteps.engine = engine; heroSteps.model = model; }
     var files = Promise.all([engine, model]), visible = true;
+    var settled;
     return new Promise(function (resolve, reject) {
       files.catch(reject);
       var send = function (message, transfer) { frame.contentWindow.postMessage(message, '*', transfer); };
@@ -346,9 +347,12 @@ var loadScene = (function () {
           // The hero scene opens with a camera move. The page shows a still picture until that is over
           // and both look the same. Further down the page there is no picture to match.
           var still = frame.dataset.style === 'hero' && scrollY < innerHeight * 0.4;
-          setTimeout(function () { frame.classList.add('live'); }, still ? 2800 : 0);
+          settled = new Promise(function (r) { setTimeout(r, still ? 2800 : 0); });
           send({ type: 'visible', value: visible }); // it may have left the screen while loading
           resolve();
+        } else if (m.type === 'speed') {
+          // On a device that is too slow, the picture stays and follows the scroll instead (journey.js)
+          if (m.good) settled.then(function () { frame.classList.add('live'); });
         }
       });
       frame.src = 'scenes/frame.html';
@@ -399,6 +403,10 @@ var cardReady = (function initLanyard() {
 
   function land() {
     if (root.classList.contains('landed')) return;
+    if (!root.classList.contains('visited')) {
+      scrollTo({ top: 0, behavior: 'instant' });
+      history.scrollRestoration = 'auto'; // so the back button still returns to the same place
+    }
     root.classList.remove('is-loading');
     root.classList.add('landed');
     dispatchEvent(new Event('landed'));

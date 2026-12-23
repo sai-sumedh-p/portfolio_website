@@ -536,24 +536,44 @@ html.is-loading {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--accent);
-  animation: pulseDot 2s infinite
+  background: var(--accent)
 }
 
 .pulse-dot.blue {
   background: var(--blue)
 }
 
-@keyframes pulseDot {
+/* Rings that grow and fade. Only size and opacity change, so the page around them is not repainted.
+   (An animated box-shadow here once slowed down the whole landing page.) */
+.pulse-dot,
+.hero-status {
+  position: relative
+}
 
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(0, 71, 171, 0.6)
-  }
+.pulse-dot::after,
+.hero-status::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--blue);
+  animation: pulse-ring 2s infinite;
+  will-change: transform, opacity
+}
 
-  50% {
-    box-shadow: 0 0 0 6px rgba(0, 71, 171, 0)
-  }
+.hero-status::after {
+  top: 50%;
+  width: 9px;
+  height: 9px;
+  margin-top: -4.5px;
+  background: #22C55E
+}
+
+@keyframes pulse-ring {
+  from { transform: none; opacity: .5 }
+  70%, to { transform: scale(2.6); opacity: 0 }
 }
 
 .bio-text {
@@ -644,7 +664,7 @@ html.is-loading {
 /* ========== TIMELINE ========== */
 .timeline {
   position: relative;
-  max-width: 900px;
+  max-width: 1180px;
   margin: 60px auto 0;
   padding: 20px 0
 }
@@ -669,65 +689,8 @@ html.is-loading {
 }
 
 @keyframes tPulse {
-  0% {
-    top: -80px
-  }
-
-  100% {
-    top: 100%
-  }
-}
-
-.timeline-item {
-  position: relative;
-  width: 45%;
-  margin-bottom: 40px
-}
-
-.timeline-item.left {
-  margin-right: auto;
-  padding-right: 40px;
-  text-align: right
-}
-
-.timeline-item.right {
-  margin-left: auto;
-  padding-left: 40px
-}
-
-.timeline-item.center {
-  width: 60%;
-  margin: 0 auto;
-  text-align: center
-}
-
-.timeline-dot {
-  position: absolute;
-  top: 30px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  background: var(--blue);
-  border: 3px solid var(--bg);
-  z-index: 2;
-  box-shadow: 0 0 12px var(--blue)
-}
-
-.timeline-item.left .timeline-dot {
-  right: calc(-11.11% - 7px)
-}
-
-.timeline-item.right .timeline-dot {
-  left: calc(-11.11% - 7px)
-}
-
-.timeline-item.center .timeline-dot {
-  display: none
-}
-
-.timeline-dot.gold {
-  background: var(--gold);
-  box-shadow: 0 0 12px var(--gold)
+  from { transform: translateY(-80px) }
+  to { transform: translateY(var(--track, 1800px)) }
 }
 
 .timeline-card h3 {
@@ -801,46 +764,12 @@ html.is-loading {
   overflow: hidden
 }
 
-.contact-aurora {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at 30% 50%, rgba(0, 71, 171, 0.06) 0%, transparent 60%), radial-gradient(ellipse at 70% 60%, rgba(0, 71, 171, 0.04) 0%, transparent 60%);
-  animation: auroraShift 8s ease-in-out infinite alternate;
-  pointer-events: none;
-  z-index: 0
-}
-
-@keyframes auroraShift {
-  0% {
-    opacity: .6;
-    transform: scale(1) translateY(0)
-  }
-
-  100% {
-    opacity: 1;
-    transform: scale(1.05) translateY(-20px)
-  }
-}
-
 .contact-heading {
   background: linear-gradient(90deg, var(--blue), var(--accent), var(--blue));
   background-size: 200%;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
-  animation: gradShift 4s ease infinite
-}
-
-@keyframes gradShift {
-
-  0%,
-  100% {
-    background-position: 0% 50%
-  }
-
-  50% {
-    background-position: 100% 50%
-  }
 }
 
 .contact-grid {
@@ -1078,7 +1007,7 @@ html.is-loading {
   padding: 1.5px;
   background: linear-gradient(90deg, var(--blue), var(--line), var(--blue), var(--line), var(--blue));
   background-size: 400% 100%;
-  animation: rgbBorder 12s linear infinite;
+  animation: rgbBorder 12s linear infinite paused;
 
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
@@ -1098,6 +1027,7 @@ html.is-loading {
 }
 
 .neon-resume-btn:hover::before {
+  animation-play-state: running;
   opacity: 1
 }
 
@@ -2032,29 +1962,9 @@ button.tool[aria-pressed="true"] {
     flex: 1
   }
 
-  .timeline-item.left,
-.timeline-item.right {
-    width: 85%;
-    margin-left: auto;
-    padding-left: 30px;
-    padding-right: 0;
-    text-align: left
-  }
 
-  .timeline-line {
-    left: 10px
-  }
 
-  .timeline-item.left .timeline-dot,
-.timeline-item.right .timeline-dot {
-    left: 3px;
-    right: auto
-  }
 
-  .timeline-item.center {
-    width: 85%;
-    margin-left: auto
-  }
 }
 
 @media(max-width:480px) {
@@ -2169,8 +2079,7 @@ button.tool[aria-pressed="true"] {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #22C55E;
-  animation: pulseDot 2s infinite
+  background: #22C55E
 }
 
 .callouts,
@@ -2277,10 +2186,6 @@ button.tool[aria-pressed="true"] {
 .tool-readout {
   border-color: rgba(0, 71, 171, 0.5);
   box-shadow: 0 0 40px rgba(0, 71, 171, 0.12)
-}
-
-.timeline-item {
-  margin-bottom: 28px
 }
 
 .timeline-card:hover {
@@ -2619,7 +2524,7 @@ button.tool[aria-pressed="true"] {
 .landed .hero-content>:nth-child(5) { animation-delay: .34s }
 
 .landed .hero-stats {
-  animation: rise .9s .45s cubic-bezier(.16, 1, .3, 1) both
+  animation: rise .9s .45s cubic-bezier(.16, 1, .3, 1) backwards
 }
 
 @keyframes rise {
@@ -2989,7 +2894,7 @@ body {
 .hero-stats {
   border-block: 0;
   border-top: 1px solid var(--line);
-  background: rgba(244, 244, 240, .94)
+  background: var(--bg)
 }
 
 .magnetic-btn {
@@ -3122,5 +3027,103 @@ button.tool:hover {
 
   #nav-links {
     border-left: 1px solid var(--line)
+  }
+}
+
+/* ========== EXPERIENCE: a card and its photo arrive together from opposite sides ========== */
+.timeline-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 104px;
+  margin-bottom: 44px
+}
+
+.timeline-item.left .timeline-card {
+  text-align: right
+}
+
+.timeline-item.right .timeline-photo {
+  grid-area: 1 / 1
+}
+
+.timeline-item.right .timeline-card {
+  grid-column: 2
+}
+
+.timeline-dot {
+  position: absolute;
+  z-index: 2;
+  top: 34px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px rgba(0, 71, 171, .35)
+}
+
+.timeline-dot.gold {
+  background: var(--gold);
+  box-shadow: 0 0 0 4px var(--bg), 0 0 0 5px rgba(133, 86, 0, .4)
+}
+
+/* As tall as the card beside it, whatever the shape of the picture */
+.timeline-photo {
+  position: relative;
+  min-height: 340px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--drawing)
+}
+
+.timeline-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform .8s cubic-bezier(.16, 1, .3, 1)
+}
+
+.timeline-photo:hover img {
+  transform: scale(1.04)
+}
+
+@media(max-width:1024px) {
+  .timeline-item {
+    gap: 64px
+  }
+}
+
+@media(max-width:768px) {
+  .timeline-line {
+    left: 7px
+  }
+
+  .timeline-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding-left: 34px
+  }
+
+  .timeline-item.left .timeline-card {
+    text-align: left
+  }
+
+  .timeline-item.right .timeline-photo,
+  .timeline-item.right .timeline-card {
+    grid-area: auto
+  }
+
+  .timeline-photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3
+  }
+
+  .timeline-dot {
+    left: 7px
   }
 }

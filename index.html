@@ -24,11 +24,17 @@
   <link rel="preload" href="https://unpkg.com/@splinetool/runtime@2.0.259/build/bevel.wasm" as="fetch" crossorigin="anonymous">
   <link rel="preload" href="https://cdn.spline.design/@splinetool/runtime@2.0.259/build/process.wasm" as="fetch" crossorigin="anonymous">
   <script>
-    // Coming from another page of this site: skip the loading screen. A reload or a new visit shows it.
+    // Coming from another page of this site, or from a link to one section: no loading screen.
+    // A reload or a new visit shows it, and always opens at the top, where the drawing becomes the robot.
     (function () {
       var nav = performance.getEntriesByType('navigation')[0], type = nav && nav.type;
-      var inside = document.referrer.indexOf(location.origin + '/') === 0;
-      if (type === 'back_forward' || (type === 'navigate' && inside)) document.documentElement.classList.add('visited');
+      var inside = document.referrer.indexOf(new URL('.', location.href).href) === 0;
+      if (type !== 'reload' && (type === 'back_forward' || inside || location.hash)) {
+        document.documentElement.classList.add('visited');
+        return;
+      }
+      history.scrollRestoration = 'manual';
+      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     })();
   </script>
 </head>
@@ -383,11 +389,13 @@
       <span class="section-tag">04 — Experience</span>
       <h2>Where I've Been</h2>
     </div>
+    <!-- To add a photo to an entry, put this after its card (reveal-left if the card is on the right):
+         <figure class="timeline-photo reveal-right"><img src="media/experience/NAME.webp" alt="..." loading="lazy" width="1000" height="750"></figure> -->
     <ol class="timeline">
       <li class="timeline-line" aria-hidden="true"><div class="timeline-pulse"></div></li>
-      <li class="timeline-item left reveal-left">
+      <li class="timeline-item left">
         <div class="timeline-dot gold"></div>
-        <div class="timeline-card glass-card founder-card">
+        <div class="timeline-card glass-card founder-card reveal-left">
           <span class="founder-badge">★ Top 2 of 1,400+ teams</span>
           <h3>NitiQuest 2026</h3><span class="timeline-role">National Pitching Challenge</span><span class="timeline-date">2026</span>
           <ul>
@@ -397,9 +405,9 @@
           </ul>
         </div>
       </li>
-      <li class="timeline-item right reveal-right">
+      <li class="timeline-item right">
         <div class="timeline-dot gold"></div>
-        <div class="timeline-card glass-card founder-card">
+        <div class="timeline-card glass-card founder-card reveal-right">
           <span class="founder-badge">★ 2nd place</span>
           <h3>ICSRF 2025 Hackathon</h3><span class="timeline-role">1st Runner-up</span><span class="timeline-date">2025</span>
           <ul>
@@ -409,9 +417,9 @@
           </ul>
         </div>
       </li>
-      <li class="timeline-item left reveal-left">
+      <li class="timeline-item left">
         <div class="timeline-dot"></div>
-        <div class="timeline-card glass-card">
+        <div class="timeline-card glass-card reveal-left">
           <h3>Amrita Vishwa Vidyapeetham</h3><span class="timeline-role">B.Tech in Automation and Robotics Engineering</span><span class="timeline-date">2024–2028</span>
           <ul>
             <li>CGPA 9.02/10</li>
@@ -420,9 +428,9 @@
           </ul>
         </div>
       </li>
-      <li class="timeline-item right reveal-right">
+      <li class="timeline-item right">
         <div class="timeline-dot"></div>
-        <div class="timeline-card glass-card">
+        <div class="timeline-card glass-card reveal-right">
           <h3>Sainik School Kodagu</h3><span class="timeline-role">School Captain &amp; NCC Cadet</span><span class="timeline-date">2019–2023</span>
           <ul>
             <li>Elected as one of only six School Captains to lead the student council</li>
@@ -431,9 +439,9 @@
           </ul>
         </div>
       </li>
-      <li class="timeline-item left reveal-left">
+      <li class="timeline-item left">
         <div class="timeline-dot gold"></div>
-        <div class="timeline-card glass-card founder-card">
+        <div class="timeline-card glass-card founder-card reveal-left">
           <h3>Atal Tinkering Lab (ATL)</h3><span class="timeline-role">Student In-Charge</span><span class="timeline-date">2022–2023</span>
           <ul>
             <li>Managed daily operations of the Central Government-funded lab</li>
@@ -441,9 +449,9 @@
           </ul>
         </div>
       </li>
-      <li class="timeline-item right reveal-right">
+      <li class="timeline-item right">
         <div class="timeline-dot"></div>
-        <div class="timeline-card glass-card">
+        <div class="timeline-card glass-card reveal-right">
           <h3>Sports &amp; Leadership</h3><span class="timeline-role">State &amp; Zone Representation</span><span
             class="timeline-date">2019–2023</span>
           <ul>
@@ -453,9 +461,9 @@
           </ul>
         </div>
       </li>
-      <li class="timeline-item left reveal-left">
+      <li class="timeline-item left">
         <div class="timeline-dot"></div>
-        <div class="timeline-card glass-card">
+        <div class="timeline-card glass-card reveal-left">
           <h3>Awards</h3><span class="timeline-role">National &amp; State Level</span><span class="timeline-date">2016–Present</span>
           <ul>
             <li>1st Prize, Amrita Vishwa Vidyapeetham Hackathon</li>
