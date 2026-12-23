@@ -13,9 +13,8 @@
     rel="stylesheet">
   <meta name="theme-color" content="#0b1526">
   <link rel="stylesheet" href="style.css">
-  <link rel="preload" href="https://prod.spline.design/RFELyBsoNjOR42xJ/scene.splinecode" as="fetch"
-    crossorigin="anonymous">
-  <script type="module" src="https://unpkg.com/@splinetool/viewer@1.9.82/build/spline-viewer.js"></script>
+  <link rel="preload" href="scenes/robot.splinecode.gz" as="fetch" crossorigin="anonymous">
+  <script type="module" src="https://unpkg.com/@splinetool/viewer@2.0.259/build/spline-viewer.js"></script>
 </head>
 
 <body>
@@ -23,6 +22,7 @@
   <div id="loader" role="status" aria-label="Loading">
     <div class="loader-logo">Sai Sumedh P</div>
     <div class="loader-bar"><span></span></div>
+    <p id="loader-text">Powering up</p>
   </div>
   <noscript><style>#loader { display: none }</style></noscript>
 
@@ -45,8 +45,7 @@
   <section id="hero">
     <!-- Spline 3D Robot -->
     <div class="spline-wrapper">
-      <spline-viewer url="https://prod.spline.design/RFELyBsoNjOR42xJ/scene.splinecode" events-target="global"
-        loading-anim-type="spinner-big-dark"></spline-viewer>
+      <spline-viewer id="hero-robot" events-target="global" loading="eager"></spline-viewer>
     </div>
     <div class="hero-overlay"></div>
     <div class="hero-content">
@@ -296,7 +295,7 @@
   <!-- CONTACT -->
   <section id="contact" class="section">
     <div class="spline-wrapper contact-spline">
-      <spline-viewer url="https://prod.spline.design/PF4YxgFtNMm39xbV/scene.splinecode" events-target="global" loading="eager" loading-anim-type="spinner-big-dark"></spline-viewer>
+      <spline-viewer url="https://prod.spline.design/PF4YxgFtNMm39xbV/scene.splinecode" events-target="global" loading="eager"></spline-viewer>
     </div>
     <div class="section-header reveal-up">
       <h2>Let's Build the Future</h2>
@@ -355,6 +354,7 @@
   </div>
 
   <footer id="footer">
+    <p class="credits">Robot: <a href="https://community.spline.design/file/039266b8-b3d6-48f1-9ba8-4faa68dc3ce9" target="_blank" rel="noopener noreferrer">NEXBOT by matan321</a>, recoloured, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>. 3D made with <a href="https://spline.design" target="_blank" rel="noopener noreferrer">Spline</a>.</p>
     <p>© 2026 Sai Sumedh P. Innovating at the intersection of Robotics and Sustainability.</p>
   </footer>
 

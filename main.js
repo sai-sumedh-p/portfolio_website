@@ -136,10 +136,71 @@ var scenesReady = Array.prototype.map.call(document.querySelectorAll('spline-vie
   }, { rootMargin: '-80px 0px 100px' }).observe(viewer);
   return new Promise(function (resolve) {
     viewer.addEventListener('load-complete', function () {
-      setTimeout(function () { warmedUp = true; sync(); resolve(); }, 500);
+      setTimeout(function () { warmedUp = true; sync(); resolve(); }, 900);
     }, { once: true });
   });
 });
+
+// ========== HERO ROBOT ==========
+var heroStyled = Promise.resolve();
+(function loadHeroRobot() {
+  var viewer = document.getElementById('hero-robot');
+  if (!viewer) return;
+  var NAVY = '#0b1526', FLOOR = '#111e34', GOLD = '#c9a961', IVORY = '#f1ece1';
+  // Site colours for the set around the robot, by order in the scene (null = hidden)
+  var COLORS = [
+    null, null, null, null,           // back walls and dark bars
+    FLOOR, '#6f6547', FLOOR,          // floor and its outline
+    NAVY, NAVY, FLOOR, FLOOR,         // inside the rings
+    '#1f3357',                        // disc behind the robot
+    NAVY, GOLD, GOLD, IVORY, GOLD,    // rings
+    GOLD, GOLD, GOLD, '#0a1120'       // floor circles and stand
+  ];
+  function recolour(attempt) {
+    var app = viewer._spline;
+    try {
+      app.setBackgroundColor('transparent');
+      app._scene.children[0].children
+        .filter(function (o) { return /soap|box/i.test(o.name); })
+        .forEach(function (o, i) {
+          if (!COLORS[i]) { o.visible = false; return; }
+          var mesh = o.isMesh ? o : o.children[0];
+          // Use find(), not forEach(): Spline drops the change when every layer is visited
+          var layer = app._createProxyObject(mesh).material.layers.find(function (l) { return l.type === 'color'; });
+          // Setting the same value twice does nothing, so every other try is one shade off
+          layer.color = attempt % 2 ? COLORS[i] : COLORS[i].slice(0, -1) + (COLORS[i].slice(-1) === '0' ? '1' : '0');
+        });
+      app.requestRender();
+    } catch (err) { console.warn('Could not recolour the robot scene.', err); }
+  }
+  // Spline ignores colour changes until its materials are built, so try again until the
+  // floor (light grey in the original) has visibly turned navy
+  var probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+  function floorIsNavy(canvas) {
+    probe.clearRect(0, 0, 1, 1);
+    probe.drawImage(canvas, canvas.width * 0.75, canvas.height * 0.8, 1, 1, 0, 0, 1, 1);
+    var p = probe.getImageData(0, 0, 1, 1).data;
+    return p[3] > 200 && p[0] < 60 && p[2] > p[0] * 1.5;
+  }
+  heroStyled = new Promise(function (resolve) {
+    viewer.addEventListener('load-complete', function () {
+      var canvas = viewer._spline.canvas, frames = 0, attempt = 0;
+      canvas.addEventListener('rendered', function check() {
+        if (attempt && floorIsNavy(canvas)) {
+          canvas.removeEventListener('rendered', check);
+          resolve();
+        } else if (++frames % 10 === 0) {
+          setTimeout(recolour, 0, ++attempt); // changes made during a draw are lost
+        }
+      });
+    }, { once: true });
+  });
+  // The scene is stored compressed; unpack it before handing it to the viewer
+  fetch('scenes/robot.splinecode.gz')
+    .then(function (res) { return new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).blob(); })
+    .then(function (blob) { viewer.setAttribute('url', URL.createObjectURL(blob)); })
+    .catch(function (err) { console.warn('Robot scene failed to load.', err); });
+})();
 
 // ========== LANYARD ID CARD ==========
 var cardReady = (function initLanyard() {
@@ -155,8 +216,12 @@ var cardReady = (function initLanyard() {
   var loader = document.getElementById('loader');
   if (!loader) return;
   var MAX_WAIT = 10000; // never hold visitors longer than this
+  // Edit these lines to change the loading screen text
+  var MESSAGES = ['Powering up', 'Calibrating joints', 'Checking sensors', 'Tuning the PID loop', 'Almost ready'];
+  var line = document.getElementById('loader-text'), step = 0;
+  var ticker = setInterval(function () { line.textContent = MESSAGES[Math.min(++step, MESSAGES.length - 1)]; }, 1200);
   var bar = loader.querySelector('.loader-bar span');
-  var tasks = scenesReady.concat(cardReady);
+  var tasks = scenesReady.concat(heroStyled, cardReady);
   var finished = 0;
   document.documentElement.classList.add('is-loading');
   tasks.forEach(function (task) {
@@ -168,5 +233,6 @@ var cardReady = (function initLanyard() {
   ]).then(function () {
     document.documentElement.classList.remove('is-loading');
     loader.classList.add('done');
+    clearInterval(ticker);
   });
 })();

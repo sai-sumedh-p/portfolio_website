@@ -113,6 +113,11 @@ ul {
   transition: transform .5s ease-out
 }
 
+#loader-text {
+  min-height: 1.7em;
+  color: var(--muted)
+}
+
 @keyframes loaderGiveUp {
   to {
     opacity: 0;
@@ -221,11 +226,8 @@ ul {
   height: 100svh;
   min-height: 600px;
   display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  overflow: hidden;
-  /* a soft studio light behind the robot so its dark body stands out */
-  background: radial-gradient(ellipse 60% 70% at 50% 42%, #2b3f62 0%, var(--bg) 100%)
+  align-items: center;
+  overflow: hidden
 }
 
 .spline-wrapper {
@@ -234,12 +236,19 @@ ul {
   overflow: hidden
 }
 
+/* leave room for the name on the left */
+#hero .spline-wrapper {
+  left: 18%;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%);
+  mask-image: linear-gradient(90deg, transparent, #000 25%)
+}
+
 .spline-wrapper spline-viewer {
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: calc(100% + 80px);
+  height: 100%;
   display: block
 }
 
@@ -249,16 +258,16 @@ spline-viewer::part(logo) {
 
 .hero-overlay {
   position: absolute;
-  inset: 45% 0 0;
-  background: linear-gradient(transparent, var(--bg) 88%);
+  inset: 82% 0 0;
+  background: linear-gradient(transparent, var(--bg));
   pointer-events: none
 }
 
 .hero-content {
   position: relative;
   z-index: 2;
-  padding: 0 7vw 9vh;
-  text-align: center;
+  max-width: calc(var(--gutter) + 420px);
+  padding: 72px 0 0 var(--gutter);
   pointer-events: none
 }
 
@@ -267,7 +276,7 @@ spline-viewer::part(logo) {
 }
 
 #hero-name {
-  font-size: clamp(3rem, 8vw, 6.5rem);
+  font-size: clamp(2.8rem, 4.4vw, 4.6rem);
   line-height: 1.05
 }
 
@@ -280,7 +289,6 @@ spline-viewer::part(logo) {
 .hero-buttons {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: 16px;
   margin-top: 32px
 }
@@ -702,8 +710,8 @@ spline-viewer::part(logo) {
 }
 
 .contact-spline spline-viewer {
-  top: -60px;
-  height: calc(100% + 120px)
+  top: -100px;
+  height: calc(100% + 200px)
 }
 
 .contact-grid {
@@ -878,6 +886,15 @@ spline-viewer::part(logo) {
   color: var(--muted)
 }
 
+.credits {
+  margin-bottom: 8px
+}
+
+.credits a {
+  text-decoration: underline;
+  text-underline-offset: 3px
+}
+
 /* ========== SUB PAGES ========== */
 .page {
   min-height: 80vh;
@@ -923,6 +940,12 @@ spline-viewer::part(logo) {
 }
 
 /* ========== RESPONSIVE ========== */
+@media(max-width:1200px) {
+  #hero .spline-wrapper {
+    left: 34%
+  }
+}
+
 @media(max-width:1024px) {
   .bento-grid {
     grid-template-columns: 1fr 1fr
@@ -972,6 +995,31 @@ spline-viewer::part(logo) {
     from {
       opacity: 0
     }
+  }
+
+  #hero {
+    align-items: flex-end
+  }
+
+  #hero .spline-wrapper {
+    inset: 50px 0 270px;
+    -webkit-mask-image: none;
+    mask-image: none
+  }
+
+  .hero-overlay {
+    display: none
+  }
+
+  .hero-content {
+    max-width: none;
+    width: 100%;
+    padding: 0 7vw 48px;
+    text-align: center
+  }
+
+  .hero-buttons {
+    justify-content: center
   }
 
   .about-grid,
