@@ -14,7 +14,7 @@
     { turn: 58, size: 1, x: -0.2, y: 0 }          // move: the whole robot
   ];
   var PHONE = [
-    { turn: 0, size: 0.56, x: 0, y: -0.16 },
+    { turn: 0, size: 0.5, x: 0, y: 0 }, // y is worked out in measure()
     { turn: 32, size: 1.5, x: 0, y: 0.16 },
     { turn: -38, size: 1, x: 0, y: -0.02 },
     { turn: 55, size: 0.62, x: 0, y: -0.16 }
@@ -23,6 +23,7 @@
 
   function measure() {
     var h = innerHeight, poses = innerWidth > 768 ? WIDE : PHONE;
+    PHONE[0].y = 72 / h - 0.25; // the upper half of the screen, below the menu
     // the landing keeps room for the bar of results
     var unit = 2 * (innerWidth > 768 ? (h - 96) / h : 1);
     var at = function (y, p, turn) { stops.push({ at: y, turn: (p.turn + turn) * Math.PI / 180, zoom: p.size * unit, x: p.x, y: p.y }); };
@@ -47,6 +48,11 @@
     t = t * t * (3 - 2 * t);
     var mix = function (k) { return a[k] + (b[k] - a[k]) * t; };
     frame.contentWindow.postMessage({ type: 'pose', turn: mix('turn'), zoom: mix('zoom'), x: mix('x'), y: mix('y') }, '*');
+    // On phones the landing text slides up over the robot, so the robot steps back until the text has passed
+    if (innerWidth <= 768) {
+      var h = innerHeight, next = beats[0].offsetTop;
+      journey.querySelector('.robot-stage').style.opacity = Math.max(0, Math.min(1, y < next - h * 0.6 ? 1 - (y - h * 0.04) / (h * 0.2) : 1 - (next - h * 0.25 - y) / (h * 0.35)));
+    }
     // The still picture only fits the landing
     if (!frame.classList.contains('live')) still.style.opacity = Math.max(0, 1 - y / (innerHeight * 0.4));
   }

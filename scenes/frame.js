@@ -2,6 +2,10 @@
    so building the scene (which can take a second) never freezes the page around it.
    The frame cannot use the browser cache, so the page downloads everything and passes it in. */
 (function () {
+  // Very dense screens have up to four times the pixels, more than most laptops can redraw smoothly.
+  // Spline reads the density from here. If drawing is still slow, follow() lowers it step by step.
+  var screenDensity = window.devicePixelRatio, density = Math.min(screenDensity, 1.5);
+  Object.defineProperty(window, 'devicePixelRatio', { get: function () { return density; } });
   var tell = function (message, transfer) { parent.postMessage(message, '*', transfer); };
   var realFetch = window.fetch.bind(window), waiting = new Map(), lastId = 0;
   window.fetch = function (input) {
@@ -26,6 +30,7 @@
       viewer = document.createElement('spline-viewer');
       viewer.setAttribute('events-target', 'global');
       viewer.setAttribute('loading', 'eager');
+      if (m.style === 'hero') fitWindow();
       viewer.addEventListener('load-complete', function () { whenDrawn(m.style); }, { once: true });
       document.body.append(viewer);
       import(URL.createObjectURL(new Blob([m.viewer], { type: 'text/javascript' }))).then(function () {
@@ -60,6 +65,29 @@
   addEventListener('message', function (e) { if (e.source === parent && on[e.data.type]) on[e.data.type](e.data); });
   tell({ type: 'hello' });
 
+  // The robot never fills the whole width, so only a window around it is drawn and then slid along
+  var span = 0;
+  function fitWindow() {
+    var wide = Math.min(innerWidth, Math.round(innerHeight * 0.98));
+    if (wide === span) return;
+    span = wide;
+    viewer.style.width = wide + 'px';
+    viewer.style.left = (innerWidth - wide) / 2 + 'px';
+  }
+  // While the robot moves, compare the usual time between pictures with the best this screen can do
+  var times = [];
+  function watchSpeed(ms) {
+    if (ms > 200) return; // the tab was in the background
+    times.push(ms);
+    if (times.length < 60) return;
+    times.sort(function (a, b) { return a - b; });
+    var best = Math.max(6.9, Math.min(16.7, times[6])), usual = times.reduce(function (a, b) { return a + b; }) / 60;
+    times = [];
+    if (usual < best * 1.7 || density <= 1) return;
+    density = Math.max(1, density - 0.25);
+    viewer.style.width = --span + 'px'; // a new size makes Spline apply it
+  }
+
   var goal, pose, bot, lens, before = 0;
   var drawn = false; // isLit() needs the original view, so the robot only moves after that
   function follow(now) {
@@ -69,19 +97,21 @@
     bot = bot || app.findObjectByName('Bot');
     if (lens !== camera) {
       lens = camera;
-      // Shift the picture inside the lens, so the robot moves aside without being distorted
+      // Shift the picture inside the lens, so the robot moves up and down without being distorted
       var update = camera.updateProjectionMatrix;
       camera.updateProjectionMatrix = function () {
         update.apply(this, arguments);
-        this.projectionMatrix.elements[8] -= 2 * pose.x;
         this.projectionMatrix.elements[9] += 2 * pose.y;
         this.projectionMatrixInverse.copy(this.projectionMatrix).invert();
       };
     }
     // Glide towards the goal, so uneven scrolling still looks smooth
-    var ease = 1 - Math.exp(-Math.min((now - before) / 1000, 0.05) * 9);
+    var ease = 1 - Math.exp(-Math.min((now - before) / 1000, 0.05) * 22), moved = 0;
+    for (var k in pose) { var step = (goal[k] - pose[k]) * ease; pose[k] += step; moved += Math.abs(step); }
+    if (moved > 0.0005) watchSpeed(now - before);
     before = now;
-    for (var k in pose) pose[k] += (goal[k] - pose[k]) * ease;
+    if (Math.abs(span - Math.min(innerWidth, Math.round(innerHeight * 0.98))) > 9) fitWindow();
+    viewer.style.transform = 'translateX(' + pose.x * innerWidth + 'px)';
     if (bot) bot.rotation.y = pose.turn;
     camera.zoom = pose.zoom;
     camera.updateProjectionMatrix();
@@ -95,13 +125,13 @@
   // Clears the sheet and returns a function that finds where a point of the scene is on screen
   function newSheet(camera) {
     if (!sheet) { sheet = document.createElement('canvas'); document.body.prepend(sheet); pen = sheet.getContext('2d'); }
-    var dpr = Math.min(devicePixelRatio, 2);
+    var dpr = Math.min(screenDensity, 1.5);
     W = innerWidth; H = innerHeight;
     if (sheet.width !== Math.round(W * dpr) || sheet.height !== Math.round(H * dpr)) { sheet.width = Math.round(W * dpr); sheet.height = Math.round(H * dpr); }
     pen.setTransform(dpr, 0, 0, dpr, 0, 0);
     pen.clearRect(0, 0, W, H);
-    var Point = camera.position.constructor;
-    return function (x, y, z) { var p = new Point(x, y, z).project(camera); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
+    var Point = camera.position.constructor, room = span || W, slide = span ? pose.x * W : 0;
+    return function (x, y, z) { var p = new Point(x, y, z).project(camera); return [W / 2 + slide + p.x / 2 * room, (1 - p.y) / 2 * H]; };
   }
   function shadow(at, x, y, z, r, dark) {
     var p = at(x, y, z), rx = Math.hypot(at(x + r, y, z)[0] - p[0], at(x, y, z + r)[0] - p[0]);

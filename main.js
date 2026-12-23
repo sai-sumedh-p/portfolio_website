@@ -301,6 +301,7 @@ if (contactForm) contactForm.addEventListener('submit', function (e) {
 // ========== 3D SCENES ==========
 // Each robot lives in a sandboxed frame with its own process (see scenes/frame.js), so the page
 // stays smooth while it is built. This side downloads the files, which keeps them cached.
+var heroSteps = {}; // for the loading screen
 var loadScene = (function () {
   var VERSION = '@splinetool/viewer@2.0.259/build/';
   var HOSTS = ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/']; // the second is a backup
@@ -324,7 +325,9 @@ var loadScene = (function () {
   }
 
   return function (frame) {
-    var files = Promise.all([getViewer(), getScene(frame.dataset.scene)]), visible = true;
+    var engine = getViewer(), model = getScene(frame.dataset.scene);
+    if (frame.dataset.style === 'hero') { heroSteps.engine = engine; heroSteps.model = model; }
+    var files = Promise.all([engine, model]), visible = true;
     return new Promise(function (resolve, reject) {
       files.catch(reject);
       var send = function (message, transfer) { frame.contentWindow.postMessage(message, '*', transfer); };
@@ -340,10 +343,10 @@ var loadScene = (function () {
             });
           }).catch(function () { send({ type: 'fetched', id: m.id, url: m.url }); });
         } else if (m.type === 'ready') {
-          // The hero scene opens with a camera move. If the page is already open and showing the still
-          // picture, swap to the live robot once that move is over and both look the same.
-          var late = frame.dataset.style === 'hero' && document.documentElement.classList.contains('landed') && scrollY < innerHeight * 0.4;
-          setTimeout(function () { frame.classList.add('live'); }, late ? 2800 : 0);
+          // The hero scene opens with a camera move. The page shows a still picture until that is over
+          // and both look the same. Further down the page there is no picture to match.
+          var still = frame.dataset.style === 'hero' && scrollY < innerHeight * 0.4;
+          setTimeout(function () { frame.classList.add('live'); }, still ? 2800 : 0);
           send({ type: 'visible', value: visible }); // it may have left the screen while loading
           resolve();
         }
@@ -389,10 +392,8 @@ var cardReady = (function initLanyard() {
 (function initLoader() {
   var loader = document.getElementById('loader');
   if (!loader) return;
-  // Edit these lines to change the loading screen text
-  var MESSAGES = ['Powering up', 'Calibrating joints', 'Checking sensors', 'Tuning the PID loop', 'Almost ready'];
-  var MIN = 1500;  // long enough to see the arm move
-  var MAX = 3000;  // after this the page opens with a still robot, which comes alive once it is ready
+  var MIN = 2600;  // long enough to see the robot drawn
+  var MAX = 4300;  // after this the page opens anyway, and the live robot follows once it is ready
   var root = document.documentElement;
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 
@@ -400,11 +401,15 @@ var cardReady = (function initLanyard() {
     if (root.classList.contains('landed')) return;
     root.classList.remove('is-loading');
     root.classList.add('landed');
-    try { sessionStorage.setItem('visited', '1'); } catch (err) { /* private browsing */ }
     dispatchEvent(new Event('landed'));
-    setTimeout(function () { loader.remove(); }, 1000);
-    // The contact robot is far down the page, so it only starts loading now
-    if (contactFrame) wait(1800).then(function () { return loadScene(contactFrame); }).catch(function () {});
+    setTimeout(function () { loader.remove(); }, 1500);
+    // The contact robot is far down the page, so it only starts loading at the smaller projects.
+    // The margin counts everything above the window as reached, in case someone jumps past them.
+    if (contactFrame) new IntersectionObserver(function (entries, observer) {
+      if (!entries[entries.length - 1].isIntersecting) return;
+      observer.disconnect();
+      loadScene(contactFrame).catch(function () {});
+    }, { rootMargin: '1000000px 0px 0px 0px' }).observe(document.querySelector('.card-grid'));
   }
   // Open only once the browser is drawing smoothly, so the opening itself never stutters
   function whenSmooth() {
@@ -422,15 +427,36 @@ var cardReady = (function initLanyard() {
   if (root.classList.contains('visited')) { requestAnimationFrame(land); return; }
 
   root.classList.add('is-loading');
-  var line = document.getElementById('loader-text'), step = 0;
-  var ticker = setInterval(function () { line.textContent = MESSAGES[Math.min(++step, MESSAGES.length - 1)]; }, 1000);
-  var bar = loader.querySelector('.loader-bar span');
-  cardReady.then(function () { bar.style.transform = 'scaleX(0.45)'; });
-  heroReady.then(function () { bar.style.transform = 'scaleX(1)'; });
+  // Edit the texts here. Each one shows while its step is loading; the number is its share of the 100%.
+  var STEPS = [
+    ['engine', heroSteps.engine, 25, 'Drafting the robot'],
+    ['model', heroSteps.model, 15, 'Checking dimensions'],
+    ['card', cardReady, 15, 'Printing the ID card'],
+    ['robot', heroReady, 45, 'Adding materials and light']
+  ];
+  var line = document.getElementById('loader-text'), number = document.getElementById('load-number');
+  var reached = 0, shown = 0, open = STEPS.slice();
+  STEPS.forEach(function (step) {
+    Promise.resolve(step[1]).catch(function () {}).then(function () {
+      reached += step[2];
+      open.splice(open.indexOf(step), 1);
+      line.textContent = open.length ? open[0][3] : 'Ready';
+      loader.querySelector('[data-step="' + step[0] + '"]').classList.add('ok');
+    });
+  });
+  var began = performance.now();
+  requestAnimationFrame(function count(now) {
+    if (root.classList.contains('landed')) { number.textContent = 100; return; }
+    // follows the real progress, but never runs ahead of the drawing
+    var goal = Math.min(reached + (open.length ? open[0][2] * 0.6 : 0), (now - began) / MIN * 100, 100);
+    shown += (goal - shown) * 0.08;
+    number.textContent = Math.round(shown);
+    requestAnimationFrame(count);
+  });
 
   Promise.race([
     Promise.all([heroReady, cardReady, wait(MIN)]).then(whenSmooth),
     wait(MAX),
     new Promise(function (resolve) { document.getElementById('loader-skip').addEventListener('click', resolve); })
-  ]).then(function () { clearInterval(ticker); land(); });
+  ]).then(land);
 })();

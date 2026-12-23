@@ -1,4 +1,4 @@
-/* Robot arm, used on the loading screen and in Projects: picks blocks off a feeder and stacks them on a pallet.
+/* Robot arm in Projects: picks blocks off a feeder and stacks them on a pallet.
    The joint angles come from inverse kinematics, worked out once up front. The browser
    then plays them back by itself, so the arm stays smooth while the 3D scenes load. */
 function startRobotCell(cell) {
@@ -76,4 +76,3 @@ function startRobotCell(cell) {
   cell.querySelectorAll('.placed').forEach(function (el, i) { blink(el, [[events[i].drop, 1]], 0); });
   cell.classList.add('on');
 }
-startRobotCell(document.querySelector('#loader .robot-cell'));
