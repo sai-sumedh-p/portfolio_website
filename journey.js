@@ -8,7 +8,7 @@
   var stops = [];
 
   var WIDE = [
-    { turn: 0, size: 1, x: 0.09, y: -0.056 },
+    { turn: 0, size: 1, x: 0.09, y: 0 }, // y is worked out in measure()
     { turn: 38, size: 2.25, x: -0.27, y: 0.45 },   // see: close to the head
     { turn: -42, size: 1.65, x: 0.21, y: 0.22 },  // handle: chest and hands
     { turn: 58, size: 1, x: -0.2, y: 0 }          // move: the whole robot
@@ -24,7 +24,7 @@
   function measure() {
     var h = innerHeight, poses = innerWidth > 768 ? WIDE : PHONE;
     PHONE[0].y = 72 / h - 0.25; // the upper half of the screen, below the menu
-    // the landing keeps room for the bar of results
+    WIDE[0].y = -48 / h;        // the middle of the space above the bar of results
     var unit = 2 * (innerWidth > 768 ? (h - 96) / h : 1);
     var at = function (y, p, turn) { stops.push({ at: y, turn: (p.turn + turn) * Math.PI / 180, zoom: p.size * unit, x: p.x, y: p.y }); };
     stops = [];

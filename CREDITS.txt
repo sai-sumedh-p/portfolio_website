@@ -1,5 +1,7 @@
 Hero robot: "NEXBOT - robot character concept" by matan321.
 https://community.spline.design/file/039266b8-b3d6-48f1-9ba8-4faa68dc3ce9
 Licensed under CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Changes: recoloured for a light page, walls, floor and glowing rings removed, camera fixed in place,
+reflection picture and face video made smaller.
 
 Tool icons: Simple Icons (CC0). Font: Space Grotesk (SIL Open Font License).

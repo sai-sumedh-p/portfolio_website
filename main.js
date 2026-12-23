@@ -299,8 +299,8 @@ if (contactForm) contactForm.addEventListener('submit', function (e) {
 });
 
 // ========== LANYARD ID CARD ==========
-// Prepared behind the loading screen once the robot is built, while its camera is still moving,
-// so nothing heavy is left to do when the page opens. Its files download after the robot's.
+// Prepared behind the loading screen while the robot is being built in its own process, so nothing
+// heavy is left to do when the page opens. Its files download after the robot's.
 var cardReady = (function () {
   var stage = document.getElementById('lanyard'), ready;
   return function () {
@@ -317,21 +317,30 @@ var cardReady = (function () {
 var heroSteps = {}; // for the loading screen
 heroSteps.done = new Promise(function (r) { heroSteps.finish = r; }); // built, tested and standing still
 var loadScene = (function () {
-  var VERSION = '@splinetool/viewer@2.0.259/build/';
+  var VERSION = '@splinetool/runtime@2.0.259/build/';
   var HOSTS = ['https://cdn.jsdelivr.net/npm/', 'https://unpkg.com/']; // the second is a backup
-  var viewerCode;
+  // The engine and the two helper scripts it needs. With these fingerprints the browser refuses
+  // a file that anyone has changed. index.html starts the same downloads early.
+  var FILES = {
+    'runtime.standalone.webgl.js': 'sha384-dpKrEutmRJYOOyhLQmi0yto/ylqnRKnfPgy+CucLww6PkpoETkZzFqFTa7ONdirY',
+    'bevel.js': 'sha384-4dS+06x956IrlruLZqBnlDzcJgoFG+sNe0yz0hPABGpCr5ErJRfo8FqG4H/ZMQkm',
+    'process.js': 'sha384-fL5o93RYP/OhIx6HhiJD9VPAB6k26qWdWfpixkXLuCD2bCd0pJ7vBREobzm63Kj2'
+  };
+  var engine;
 
-  function getViewer() {
-    viewerCode = viewerCode || (function attempt(i) {
+  function getEngine() {
+    engine = engine || (function attempt(i) {
       var base = HOSTS[i] + VERSION;
-      // The fingerprint makes the browser refuse the file if anyone has changed it
-      return fetch(base + 'spline-viewer.js', { integrity: 'sha384-88RpY5YPtI3f+Eact+AICmyr7xIRP5sOAKC3VhqfX47njk95gDsibAM8dx0xqjgq' })
-        .then(function (res) { if (!res.ok) throw new Error(res.status); return res.text(); })
-        // The code is run from memory, so its relative imports need full addresses
-        .then(function (code) { return code.replace(/import\((["'`])\.\//g, 'import($1' + base); })
-        .catch(function (err) { if (i + 1 < HOSTS.length) return attempt(i + 1); throw err; });
+      return Promise.all(Object.keys(FILES).map(function (name) {
+        return fetch(base + name, { integrity: FILES[name] }).then(function (res) {
+          if (!res.ok) throw new Error(res.status);
+          return res.text();
+        });
+      })).then(function (code) {
+        return { base: base, code: code[0], helpers: { 'bevel.js': code[1], 'process.js': code[2] } };
+      }).catch(function (err) { if (i + 1 < HOSTS.length) return attempt(i + 1); throw err; });
     })(0);
-    return viewerCode;
+    return engine;
   }
   function getScene(url) {
     return fetch(url).then(function (res) {
@@ -339,10 +348,17 @@ var loadScene = (function () {
     });
   }
 
+  function whenCalm(then) {
+    var timer = setTimeout(done, 250);
+    function wait() { clearTimeout(timer); timer = setTimeout(done, 250); }
+    function done() { removeEventListener('scroll', wait); then(); }
+    addEventListener('scroll', wait, { passive: true });
+  }
+
   return function (frame) {
-    var engine = getViewer(), model = getScene(frame.dataset.scene);
-    if (frame.dataset.style === 'hero') { heroSteps.engine = engine; heroSteps.model = model; }
-    var files = Promise.all([engine, model]), visible = true;
+    var files = [getEngine(), getScene(frame.dataset.scene)], visible = true;
+    if (frame.dataset.style === 'hero') { heroSteps.engine = files[0]; heroSteps.model = files[1]; }
+    files = Promise.all(files);
     var started = false;
     return new Promise(function (resolve, reject) {
       files.catch(reject);
@@ -353,16 +369,22 @@ var loadScene = (function () {
         if (m.type === 'hello') {
           if (started) return; // it repeats this until it gets an answer
           started = true;
-          files.then(function (f) { send({ type: 'start', viewer: f[0], scene: f[1], style: frame.dataset.style }, [f[1]]); }, function () {});
+          files.then(function (f) { send({ type: 'start', engine: f[0], scene: f[1], style: frame.dataset.style }, [f[1]]); }, function () {});
         } else if (m.type === 'fetch') {
           fetch(m.url.replace(/^https:\/\/(unpkg\.com|cdn\.spline\.design)\/(?=@splinetool\/runtime@)/, HOSTS[0])).catch(function () { return fetch(m.url); }).then(function (res) {
             return res.arrayBuffer().then(function (body) {
               send({ type: 'fetched', id: m.id, body: body, mime: res.headers.get('content-type') }, [body]);
             });
           }).catch(function () { send({ type: 'fetched', id: m.id, url: m.url }); });
+        } else if (m.type === 'prepared') {
+          // The first picture can make the page pause for a moment, so the contact robot waits until nobody is scrolling
+          var draw = function () { send({ type: 'draw' }); };
+          if (frame.dataset.style === 'hero') draw(); else whenCalm(draw);
         } else if (m.type === 'ready') {
           send({ type: 'visible', value: visible }); // it may have left the screen while loading
-          // The ID card is prepared first, so it cannot disturb the speed test
+          // If the page is open already, it first fades in over its picture
+          if (document.documentElement.classList.contains('opened')) setTimeout(send, 900, { type: 'go' });
+          // The ID card is finished first, so it cannot disturb the speed test
           if (frame.dataset.style === 'hero') cardReady().then(function () { send({ type: 'test' }); });
           resolve();
         } else if (m.type === 'speed') {
@@ -401,6 +423,8 @@ var heroReady = heroFrame
   ? loadScene(heroFrame).catch(function (err) { console.warn('Showing a still picture of the robot.', err); heroSteps.finish(); })
   : Promise.resolve();
 
+if (heroFrame) Promise.all([heroSteps.engine, heroSteps.model]).then(cardReady, function () {});
+
 // ========== LOADING SCREEN ==========
 (function initLoader() {
   var loader = document.getElementById('loader');
@@ -431,6 +455,7 @@ var heroReady = heroFrame
       removeEventListener('scroll', opened);
       root.classList.add('opened');
       loader.remove();
+      heroFrame.contentWindow.postMessage({ type: 'go' }, '*'); // the robot comes to life
     };
     setTimeout(opened, 1300);
     requestAnimationFrame(function () { requestAnimationFrame(function () { addEventListener('scroll', opened, { passive: true }); }); });
