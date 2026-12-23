@@ -388,7 +388,7 @@ var loadScene = (function () {
         } else if (m.type === 'ready') {
           // The hero scene opens with a camera move. If the page is already open and showing the still
           // picture, swap to the live robot once that move is over and both look the same.
-          var late = frame.dataset.style === 'hero' && document.documentElement.classList.contains('landed');
+          var late = frame.dataset.style === 'hero' && document.documentElement.classList.contains('landed') && scrollY < innerHeight * 0.4;
           setTimeout(function () { frame.classList.add('live'); }, late ? 2800 : 0);
           send({ type: 'visible', value: visible }); // it may have left the screen while loading
           resolve();

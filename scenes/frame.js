@@ -46,6 +46,11 @@
         app.requestRender();
       }
     },
+    // Turn, zoom and move the robot. The page sends this while it scrolls (see journey.js).
+    pose: function (m) {
+      goal = m;
+      if (!pose) { pose = { turn: m.turn, zoom: m.zoom, x: m.x, y: m.y }; requestAnimationFrame(follow); }
+    },
     pointer: function (m) {
       var init = { clientX: m.x, clientY: m.y, screenX: m.x, screenY: m.y, bubbles: true, pointerType: 'mouse', isPrimary: true };
       window.dispatchEvent(new PointerEvent('pointer' + m.kind, init));
@@ -54,6 +59,33 @@
   };
   addEventListener('message', function (e) { if (e.source === parent && on[e.data.type]) on[e.data.type](e.data); });
   tell({ type: 'hello' });
+
+  var goal, pose, bot, lens, before = 0;
+  var drawn = false; // floorIsDark() needs the original view, so the robot only moves after that
+  function follow(now) {
+    requestAnimationFrame(follow);
+    var app = viewer && viewer._spline, camera = app && app._camera;
+    if (!camera || !drawn) return;
+    bot = bot || app.findObjectByName('Bot');
+    if (lens !== camera) {
+      lens = camera;
+      // Shift the picture inside the lens, so the robot moves aside without being distorted
+      var update = camera.updateProjectionMatrix;
+      camera.updateProjectionMatrix = function () {
+        update.apply(this, arguments);
+        this.projectionMatrix.elements[8] -= 2 * pose.x;
+        this.projectionMatrix.elements[9] += 2 * pose.y;
+        this.projectionMatrixInverse.copy(this.projectionMatrix).invert();
+      };
+    }
+    // Glide towards the goal, so uneven scrolling still looks smooth
+    var ease = 1 - Math.exp(-Math.min((now - before) / 1000, 0.05) * 9);
+    before = now;
+    for (var k in pose) pose[k] += (goal[k] - pose[k]) * ease;
+    if (bot) bot.rotation.y = pose.turn;
+    camera.zoom = pose.zoom;
+    camera.updateProjectionMatrix();
+  }
 
   function hideBadge() {
     var css = document.createElement('style');
@@ -70,6 +102,7 @@
         return;
       }
       canvas.removeEventListener('rendered', check);
+      drawn = true;
       tell({ type: 'ready' });
     });
   }

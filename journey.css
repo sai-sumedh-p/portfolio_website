@@ -1,0 +1,170 @@
+/* The robot stays on screen from the landing until About, turning as you scroll. */
+.journey {
+  position: relative
+}
+
+/* Spans the whole walk-through, so the robot leaves with its last text */
+.robot-track {
+  position: absolute;
+  inset: 0;
+  z-index: 1
+}
+
+.robot-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden
+}
+
+.robot-stage .robot-still:has(+ .live) {
+  opacity: 0 !important
+}
+
+/* the floor fades into the page instead of ending in a line */
+.robot-stage::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 16%;
+  background: linear-gradient(transparent, #000)
+}
+
+/* Same place and size as the robot's first pose in journey.js */
+.robot-stage .robot-still {
+  left: 59%;
+  height: calc(100% - 96px);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 22%, #000 78%, transparent)
+}
+
+.journey #hero,
+.beat {
+  position: relative;
+  z-index: 2
+}
+
+.journey #hero {
+  pointer-events: none
+}
+
+.journey #hero a {
+  pointer-events: auto
+}
+
+.beat {
+  height: 135svh;
+  view-timeline: --beat
+}
+
+.beat-pin {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 100svh;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 72px 7vw 0;
+  overflow: hidden
+}
+
+.beat.right .beat-pin {
+  justify-content: flex-end
+}
+
+.beat-text {
+  width: min(40vw, 540px)
+}
+
+.beat h2 {
+  font-size: clamp(2.6rem, 5vw, 5.2rem);
+  font-weight: 700;
+  letter-spacing: -2px;
+  line-height: 1.04
+}
+
+.beat h2 span {
+  display: block;
+  background: linear-gradient(90deg, var(--blue), var(--accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent
+}
+
+.beat p {
+  max-width: 420px;
+  margin: 20px 0 0;
+  font-size: 1.15rem;
+  color: #b4bdce
+}
+
+.beat .magnetic-btn {
+  margin-top: 28px
+}
+
+@supports (animation-timeline: view()) {
+  .beat-text>* {
+    --from: 34vw;
+    animation: beat-in linear both, beat-out linear both;
+    animation-timeline: --beat, --beat;
+    animation-range: entry 45% entry 92%, exit 8% exit 48%
+  }
+
+  .beat.left .beat-text>* {
+    --from: -34vw
+  }
+
+  .beat-text>:nth-child(2) { animation-range: entry 51% entry 95%, exit 6% exit 46% }
+  .beat-text>:nth-child(3) { animation-range: entry 57% entry 98%, exit 4% exit 44% }
+  .beat-text>:nth-child(4) { animation-range: entry 62% entry 100%, exit 2% exit 42% }
+
+  @keyframes beat-in {
+    from { opacity: 0; transform: translateX(var(--from)) }
+  }
+
+  @keyframes beat-out {
+    to { opacity: 0; transform: translateX(var(--from)) }
+  }
+}
+
+@media(max-width:768px) {
+  .robot-stage .robot-still {
+    left: 50%;
+    top: 72px;
+    height: 50svh
+  }
+
+  .robot-stage::after {
+    height: 62%;
+    background: linear-gradient(transparent, rgba(0, 0, 0, .88) 45%)
+  }
+
+  /* The landing text slides over the robot like a sheet */
+  .journey #hero {
+    background: linear-gradient(transparent calc(72px + 47svh), #000 calc(72px + 53svh))
+  }
+
+  .beat-pin {
+    align-items: flex-end;
+    padding: 0 7vw 7svh
+  }
+
+  .beat-text {
+    width: 100%
+  }
+
+  .beat h2 {
+    font-size: 2.6rem;
+    letter-spacing: -1px
+  }
+
+  .beat p {
+    margin-top: 12px;
+    font-size: 1.05rem
+  }
+
+  .beat .magnetic-btn {
+    margin-top: 18px
+  }
+}
