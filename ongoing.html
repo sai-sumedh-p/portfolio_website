@@ -5,11 +5,11 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ongoing Projects, Sai Sumedh P</title>
-  <meta name="description" content="A vision-guided SO-ARM101 robot arm built with ROS 2, MoveIt 2 and Isaac Sim.">
+  <meta name="description" content="A vision-language-action SO-ARM101 robot arm, and a TurtleBot3 that learns to avoid moving obstacles.">
   <meta property="og:title" content="Ongoing Projects, Sai Sumedh P">
-  <meta property="og:description" content="A vision-guided SO-ARM101 robot arm built with ROS 2, MoveIt 2 and Isaac Sim.">
+  <meta property="og:description" content="A vision-language-action SO-ARM101 robot arm, and a TurtleBot3 that learns to avoid moving obstacles.">
   <meta property="og:image" content="https://sai-sumedh-p.github.io/website/media/share.jpg">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#F4F4F0">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
@@ -18,8 +18,6 @@
 
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
-  <canvas id="particles-canvas" aria-hidden="true"></canvas>
-
   <nav id="main-nav" aria-label="Main">
     <a href="index.html#hero" class="nav-logo" aria-label="Sai Sumedh P, home">SSP<span class="accent">.</span></a>
     <button id="nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="nav-links">
@@ -37,19 +35,18 @@
   </nav>
 
   <main class="page" id="main">
-    <div class="ambient-glow ambient-glow-1"></div>
     <header class="page-head section-header">
       <span class="section-tag">In progress</span>
       <h1>What I&#8217;m Building Now</h1>
-      <p class="page-intro reveal-up">A robot arm that will look at a table, decide what to pick up, and do it without being told any positions.</p>
+      <p class="page-intro reveal-up">Two projects: an arm that learns to act on what it sees, and a robot that learns to find its way through moving obstacles.</p>
     </header>
 
-    <section class="bench glass reveal-up" aria-labelledby="bench-title">
+    <section class="bench glass reveal-up" id="so101" aria-labelledby="bench-title">
       <div class="bench-text">
         <span class="project-meta">Team of 4 &middot; Final review March 2027</span>
-        <h2 id="bench-title">Vision-Guided SO-ARM101</h2>
-        <p>We are building a 3D-printed 6-DOF arm to pick, sort and organize tabletop objects, trained by showing it how.</p>
-        <ul class="tags"><li>ROS 2</li><li>MoveIt 2</li><li>Isaac Sim</li><li>LeRobot</li><li>YOLO</li></ul>
+        <h2 id="bench-title">Vision-Language-Action Robot Arm</h2>
+        <p>We are building a 3D-printed SO-ARM101 arm to pick, sort and organize tabletop objects. SmolVLA turns camera images and instructions into actions, MoveIt 2 handles the manipulation, and NVIDIA Isaac Sim is where it practises first.</p>
+        <ul class="tags"><li>SmolVLA</li><li>ROS 2</li><li>MoveIt 2</li><li>NVIDIA Isaac Sim</li><li>LeRobot</li><li>YOLO</li></ul>
         <div class="card-links"><a href="https://github.com/sai-sumedh-p/so101-vla-ros2" target="_blank" rel="noopener noreferrer" class="magnetic-btn small">View on GitHub</a></div>
       </div>
       <div class="bench-demo">
@@ -61,7 +58,7 @@
     </section>
 
     <section class="block-section" aria-labelledby="flow-title">
-      <h2 id="flow-title" class="reveal-up">From camera to motion</h2>
+      <h2 id="flow-title" class="reveal-up">How the arm works, from camera to motion</h2>
       <ol class="flow" data-stagger>
         <li>
           <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16h7l4-5h10l4 5h7v20H8Z"/><circle cx="24" cy="25" r="7"/></svg>
@@ -72,7 +69,7 @@
         <li>
           <svg viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="4"/><circle cx="12" cy="34" r="4"/><circle cx="36" cy="24" r="4"/><circle cx="24" cy="24" r="4"/><path d="M15 16l6 6M15 32l6-6M28 24h4"/></svg>
           <h3>Decide</h3>
-          <strong>ACT and SmolVLA</strong>
+          <strong>SmolVLA and ACT</strong>
           <p>Policies learned from demonstrations, next to a YOLO baseline.</p>
         </li>
         <li>
@@ -91,7 +88,7 @@
     </section>
 
     <section class="block-section" aria-labelledby="road-title">
-      <h2 id="road-title" class="reveal-up">The plan</h2>
+      <h2 id="road-title" class="reveal-up">The plan for the arm</h2>
       <ol class="road" data-stagger>
         <li class="done"><span class="when">Done</span><h3>Groundwork</h3><p>Repository and system architecture</p></li>
         <li><span class="when">18 Dec 2026</span><h3>Review 1</h3><p>Arm description, MoveIt 2, simulated twin and the 3D-printed arm</p></li>
@@ -99,6 +96,21 @@
         <li><span class="when">15 Mar 2027</span><h3>Final</h3><p>The full arm working on its own, with measured results</p></li>
       </ol>
       <p class="fine">Dates are the project&#8217;s review schedule. The arm is practised in NVIDIA Isaac Sim first, with MuJoCo as a backup.</p>
+    </section>
+
+    <section class="bench second glass reveal-up" id="turtlebot" aria-labelledby="nav-title">
+      <div class="bench-demo">
+        <canvas id="nav-demo" role="application" tabindex="0" aria-label="Robot navigation demo. Click to set the goal, or press Enter for a new one. The robot steers around moving obstacles."></canvas>
+        <p class="demo-hint"><strong>Click anywhere to set the goal.</strong> The robot steers around the moving obstacles to reach it.</p>
+        <dl class="readout"><div><dt>Goals reached</dt><dd id="nav-goals">0</dd></div><div><dt>Touches</dt><dd id="nav-hits">0</dd></div></dl>
+        <p class="fine">This demo uses a classic planner, the dynamic window approach. The project trains the robot to learn this skill instead.</p>
+      </div>
+      <div class="bench-text">
+        <span class="project-meta">In progress</span>
+        <h2 id="nav-title">Dynamic Obstacle Avoidance with Deep Reinforcement Learning</h2>
+        <p>A TurtleBot3 that plans its own path while the obstacles around it keep moving. It learns by trying, with rewards for reaching the goal safely.</p>
+        <ul class="tags"><li>TurtleBot3</li><li>Deep reinforcement learning</li><li>Path planning</li><li>Dynamic obstacles</li></ul>
+      </div>
     </section>
   </main>
 

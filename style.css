@@ -16,18 +16,20 @@
 }
 
 :root {
-  --bg: #000000;
-  --surface: #080808;
-  --glass: rgba(10, 10, 15, 0.8);
-  --blue: #818cf8;
-  --accent: #a78bfa;
-  --white: #e2e8f0;
-  --muted: #94a0b8;
-  --line: rgba(255, 255, 255, 0.08);
-  --raised: #12121f;
-  --hover: #1c1c30;
-  --text: var(--white);
-  --gold: #fbbf24;
+  --bg: #F4F4F0;        /* paper */
+  --surface: #FAFAF7;
+  --glass: #FAFAF7;     /* cards */
+  --drawing: #ECECE6;   /* behind drawings and demos */
+  --raised: #FFFFFF;
+  --hover: #E6E6DF;
+  --ink: #111111;
+  --text: var(--ink);
+  --muted: #4A4D52;
+  --line: #D8D8D2;
+  --edge: #85857F;      /* edges of form fields */
+  --blue: #0047AB;      /* Blueprint Cobalt */
+  --accent: #003580;
+  --gold: #855600;
   --font: 'Space Grotesk', system-ui, sans-serif
 }
 
@@ -40,7 +42,7 @@ html {
 body {
   font-family: var(--font);
   background: var(--bg);
-  color: var(--white);
+  color: var(--ink);
   overflow-x: hidden;
   line-height: 1.6
 }
@@ -108,8 +110,8 @@ html.is-loading {
   justify-content: space-between;
   padding: 18px 7vw;
   z-index: 1000;
-  background: rgba(0, 0, 0, 0.97);
-  border-bottom: 1px solid rgba(129, 140, 248, 0.08);
+  background: rgba(244, 244, 240, 0.97);
+  border-bottom: 1px solid var(--line);
   transition: background .3s
 }
 
@@ -137,7 +139,7 @@ html.is-loading {
 }
 
 #nav-links a:hover {
-  color: var(--white)
+  color: var(--ink)
 }
 
 .nav-cta {
@@ -165,7 +167,7 @@ html.is-loading {
   display: block;
   width: 24px;
   height: 2px;
-  background: var(--white);
+  background: var(--ink);
   transition: all .3s
 }
 
@@ -177,16 +179,7 @@ html.is-loading {
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: #000000
-}
-
-#particles-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  width: 100vw;
-  height: 100vh;
-  pointer-events: none
+  background: none
 }
 
 .hero-content {
@@ -205,8 +198,7 @@ html.is-loading {
   font-weight: 900;
   letter-spacing: -3px;
   line-height: 1;
-  margin-bottom: 16px;
-  text-shadow: 0 0 60px rgba(0, 0, 0, 0.8), 0 0 120px rgba(0, 0, 0, 0.6)
+  margin-bottom: 16px
 }
 
 /* Spline 3D Viewer */
@@ -220,14 +212,6 @@ html.is-loading {
 }
 
 /* Hero overlay for text readability */
-.hero-overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.3) 0%, rgba(0, 0, 0, 0.1) 40%, transparent 70%);
-  pointer-events: none
-}
-
 /* Glitch */
 .glitch {
   position: relative;
@@ -321,8 +305,7 @@ html.is-loading {
   font-size: clamp(1rem, 2.2vw, 1.4rem);
   color: var(--muted);
   min-height: 2em;
-  font-weight: 400;
-  text-shadow: 0 0 30px rgba(0, 0, 0, 0.9)
+  font-weight: 400
 }
 
 .typewriter .cursor {
@@ -429,7 +412,7 @@ html.is-loading {
 /* ========== GLASS CARD ========== */
 .glass-card {
   background: var(--glass);
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 28px;
   transition: border-color .3s, transform .3s
@@ -536,17 +519,17 @@ html.is-loading {
   border-radius: 20px;
   font-size: .8rem;
   font-weight: 500;
-  border: 1px solid rgba(255, 255, 255, 0.08)
+  border: 1px solid var(--line)
 }
 
 .badge-green {
   color: var(--accent);
-  border-color: rgba(167, 139, 250, 0.2)
+  border-color: rgba(0, 71, 171, 0.2)
 }
 
 .badge-blue {
   color: var(--blue);
-  border-color: rgba(129, 140, 248, 0.2)
+  border-color: rgba(0, 71, 171, 0.2)
 }
 
 .pulse-dot {
@@ -565,11 +548,11 @@ html.is-loading {
 
   0%,
   100% {
-    box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.6)
+    box-shadow: 0 0 0 0 rgba(0, 71, 171, 0.6)
   }
 
   50% {
-    box-shadow: 0 0 0 6px rgba(167, 139, 250, 0)
+    box-shadow: 0 0 0 6px rgba(0, 71, 171, 0)
   }
 }
 
@@ -590,7 +573,7 @@ html.is-loading {
 
 .filter-btn {
   padding: 8px 22px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--line);
   border-radius: 20px;
   background: transparent;
   color: var(--muted);
@@ -604,7 +587,7 @@ html.is-loading {
 .filter-btn:hover {
   border-color: var(--blue);
   color: var(--blue);
-  background: rgba(129, 140, 248, 0.08)
+  background: rgba(0, 71, 171, 0.08)
 }
 
 .project-card {
@@ -612,14 +595,14 @@ html.is-loading {
   border-radius: 16px;
   overflow: hidden;
   background: var(--glass);
-  border: 1px solid rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--line);
   transition: all .4s cubic-bezier(.25, .8, .25, 1)
 }
 
 .project-card:hover {
-  border-color: rgba(129, 140, 248, 0.3);
+  border-color: rgba(0, 71, 171, 0.3);
   transform: translateY(-4px);
-  box-shadow: 0 8px 40px rgba(129, 140, 248, 0.1)
+  box-shadow: 0 8px 40px rgba(0, 71, 171, 0.1)
 }
 
 .project-meta {
@@ -794,18 +777,18 @@ html.is-loading {
   font-size: .72rem;
   font-weight: 700;
   color: var(--gold);
-  background: rgba(251, 191, 36, 0.1);
-  border: 1px solid rgba(251, 191, 36, 0.25);
+  background: rgba(133, 86, 0, 0.1);
+  border: 1px solid rgba(133, 86, 0, 0.25);
   margin-bottom: 10px
 }
 
 .founder-card {
-  border-color: rgba(251, 191, 36, 0.15) !important
+  border-color: rgba(133, 86, 0, 0.15) !important
 }
 
 .cta-card {
   text-align: center;
-  border-color: rgba(167, 139, 250, 0.15) !important
+  border-color: rgba(0, 71, 171, 0.15) !important
 }
 
 .cta-card p {
@@ -821,7 +804,7 @@ html.is-loading {
 .contact-aurora {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 30% 50%, rgba(129, 140, 248, 0.06) 0%, transparent 60%), radial-gradient(ellipse at 70% 60%, rgba(167, 139, 250, 0.04) 0%, transparent 60%);
+  background: radial-gradient(ellipse at 30% 50%, rgba(0, 71, 171, 0.06) 0%, transparent 60%), radial-gradient(ellipse at 70% 60%, rgba(0, 71, 171, 0.04) 0%, transparent 60%);
   animation: auroraShift 8s ease-in-out infinite alternate;
   pointer-events: none;
   z-index: 0
@@ -893,18 +876,18 @@ html.is-loading {
   border-radius: 14px;
   backface-visibility: hidden;
   transition: transform .6s cubic-bezier(.4, 0, .2, 1);
-  border: 1px solid rgba(255, 255, 255, 0.06)
+  border: 1px solid var(--line)
 }
 
 .social-front {
   background: var(--glass);
-  color: var(--white)
+  color: var(--ink)
 }
 
 .social-back {
-  background: rgba(129, 140, 248, 0.4);
-  border-color: rgba(129, 140, 248, 0.6) !important;
-  color: var(--white);
+  background: rgba(0, 71, 171, 0.4);
+  border-color: rgba(0, 71, 171, 0.6) !important;
+  color: var(--ink);
   transform: rotateY(180deg);
   justify-content: space-between;
   font-size: 1.05rem;
@@ -921,7 +904,7 @@ html.is-loading {
 
 .social-hint {
   font-size: .95rem;
-  color: rgba(255, 255, 255, 0.8);
+  color: #fff;
   font-weight: 500
 }
 
@@ -941,10 +924,10 @@ html.is-loading {
 .form-group textarea {
   width: 100%;
   padding: 14px 16px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: #fff;
+  border: 1px solid var(--line);
   border-radius: 10px;
-  color: var(--white);
+  color: var(--ink);
   font-family: var(--font);
   font-size: .95rem;
   outline: none;
@@ -1023,7 +1006,7 @@ html.is-loading {
   content: '';
   width: 20px;
   height: 20px;
-  border: 2px solid rgba(129, 140, 248, 0.3);
+  border: 2px solid rgba(0, 71, 171, 0.3);
   border-top-color: var(--blue);
   border-radius: 50%;
   animation: spin .6s linear infinite
@@ -1036,79 +1019,6 @@ html.is-loading {
 }
 
 /* ========== AMBIENT BACKGROUNDS & SPLINE ========== */
-.ambient-glow {
-  position: absolute;
-  border-radius: 50%;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.85;
-  animation: floatGlow 15s infinite ease-in-out alternate
-}
-
-.ambient-glow-1 {
-  width: 40vw;
-  height: 40vw;
-  top: 10%;
-  left: -10%;
-  background: radial-gradient(circle, rgba(167, 139, 250, 0.18) 0%, transparent 70%)
-}
-
-.ambient-glow-2 {
-  width: 50vw;
-  height: 50vw;
-  bottom: 10%;
-  right: -20%;
-  background: radial-gradient(circle, rgba(129, 140, 248, 0.15) 0%, transparent 70%);
-  animation-delay: -5s
-}
-
-.ambient-glow-3 {
-  width: 45vw;
-  height: 45vw;
-  top: 30%;
-  left: 40%;
-  background: radial-gradient(circle, rgba(167, 139, 250, 0.12) 0%, transparent 70%);
-  animation-delay: -10s
-}
-
-.ambient-glow-4 {
-  width: 60vw;
-  height: 60vw;
-  top: 20%;
-  left: -20%;
-  background: radial-gradient(circle, rgba(129, 140, 248, 0.12) 0%, transparent 70%);
-  animation-delay: -2s
-}
-
-@keyframes floatGlow {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-
-  50% {
-    transform: translate(5%, 10%) scale(1.1);
-  }
-
-  100% {
-    transform: translate(-5%, 5%) scale(0.9);
-  }
-}
-
-.section-grid {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: 100vw;
-  transform: translateX(-50%);
-  z-index: -2;
-  pointer-events: none;
-  background-image: linear-gradient(rgba(129, 140, 248, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(129, 140, 248, 0.05) 1px, transparent 1px);
-  background-size: 50px 50px;
-  -webkit-mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 20%, rgba(0, 0, 0, 0) 80%);
-  mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 1) 20%, rgba(0, 0, 0, 0) 80%)
-}
-
 .contact-spline {
   position: absolute;
   top: 0;
@@ -1148,16 +1058,16 @@ html.is-loading {
   align-items: center;
   gap: 12px;
   padding: 16px 40px;
-  background: rgba(10, 10, 15, 0.9);
+  background: var(--bg);
   border: none;
   border-radius: 50px;
-  color: var(--white);
+  color: var(--ink);
   font-family: var(--font);
   font-size: 1.1rem;
   font-weight: 600;
   text-decoration: none;
   transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
-  box-shadow: 0 0 10px rgba(167, 139, 250, 0.3)
+  box-shadow: 0 0 10px rgba(0, 71, 171, 0.3)
 }
 
 .neon-resume-btn::before {
@@ -1166,7 +1076,7 @@ html.is-loading {
   inset: -1.5px;
   border-radius: 52px;
   padding: 1.5px;
-  background: linear-gradient(90deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+  background: linear-gradient(90deg, var(--blue), var(--line), var(--blue), var(--line), var(--blue));
   background-size: 400% 100%;
   animation: rgbBorder 12s linear infinite;
 
@@ -1183,8 +1093,8 @@ html.is-loading {
 .neon-resume-btn:hover {
   transform: translateY(-4px);
   color: #fff;
-  background: #000;
-  box-shadow: 0 0 20px rgba(167, 139, 250, 0.4), 0 0 40px rgba(167, 139, 250, 0.2)
+  background: var(--blue);
+  box-shadow: 0 0 20px rgba(0, 71, 171, 0.4), 0 0 40px rgba(0, 71, 171, 0.2)
 }
 
 .neon-resume-btn:hover::before {
@@ -1227,7 +1137,7 @@ html.is-loading {
   left: 50%;
   width: 150%;
   height: 150%;
-  background: radial-gradient(circle, rgba(167, 139, 250, 0.3) 0%, transparent 60%);
+  background: radial-gradient(circle, rgba(0, 71, 171, 0.3) 0%, transparent 60%);
   transform: translate(-50%, -50%) scale(0);
   transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
   z-index: 0;
@@ -1376,7 +1286,7 @@ html.is-loading {
   width: 52px;
   height: 52px;
   margin-left: -26px;
-  background: #23233d;
+  background: #C8D3E4;
   clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%)
 }
 
@@ -1519,7 +1429,7 @@ html.is-loading {
   height: 40px;
   border: none;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.75);
+  background: rgba(255, 255, 255, 0.92);
   cursor: pointer
 }
 
@@ -1594,7 +1504,7 @@ html.is-loading {
   height: 10px;
   margin-bottom: 4px;
   border-radius: 2px;
-  background: #34344f
+  background: #B4B8BF
 }
 
 .cycle .after {
@@ -1686,7 +1596,7 @@ html.is-loading {
 .tags li {
   padding: 5px 12px;
   border-radius: 6px;
-  background: rgba(129, 140, 248, 0.14);
+  background: rgba(0, 71, 171, 0.14);
   font-size: .9rem
 }
 
@@ -1746,7 +1656,7 @@ html.is-loading {
 
 button.tool {
   border-color: transparent;
-  background: rgba(129, 140, 248, 0.14);
+  background: rgba(0, 71, 171, 0.14);
   color: var(--text);
   cursor: pointer;
   transition: background-color .15s, color .15s
@@ -1791,7 +1701,7 @@ button.tool[aria-pressed="true"] {
 }
 
 #form-status.error {
-  color: #f0b8a8
+  color: #A32A12
 }
 
 /* Notes pointing at the robot. --u is 1% of the scene's height, which sets the robot's size. */
@@ -1832,7 +1742,7 @@ button.tool[aria-pressed="true"] {
   right: calc(100% + 14px);
   width: calc(var(--x) - 14px - 59vw - var(--reach) * var(--u));
   height: 1px;
-  background: linear-gradient(90deg, var(--blue), rgba(129, 140, 248, 0.35))
+  background: linear-gradient(90deg, var(--blue), rgba(0, 71, 171, 0.35))
 }
 
 .callouts li::after {
@@ -2002,14 +1912,14 @@ button.tool[aria-pressed="true"] {
 .glass {
   position: relative;
   background: var(--glass);
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid var(--line);
   border-radius: 16px;
   transition: border-color .3s, box-shadow .3s, opacity .8s, transform .8s cubic-bezier(.16, 1, .3, 1)
 }
 
 .glass:hover {
-  border-color: rgba(129, 140, 248, 0.35);
-  box-shadow: 0 8px 40px rgba(129, 140, 248, 0.1)
+  border-color: rgba(0, 71, 171, 0.35);
+  box-shadow: 0 8px 40px rgba(0, 71, 171, 0.1)
 }
 
 .magnetic-btn {
@@ -2022,8 +1932,8 @@ button.tool[aria-pressed="true"] {
 }
 
 .magnetic-btn.solid {
-  background: linear-gradient(90deg, var(--blue), var(--accent));
-  color: #000
+  background: var(--blue);
+  color: #fff
 }
 
 .tags li {
@@ -2051,12 +1961,6 @@ button.tool[aria-pressed="true"] {
   height: auto;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%);
   mask-image: linear-gradient(90deg, transparent, #000 25%)
-}
-
-.hero-overlay {
-  inset: auto 0 96px;
-  height: 14%;
-  background: linear-gradient(transparent, #000)
 }
 
 .hero-content {
@@ -2106,7 +2010,7 @@ button.tool[aria-pressed="true"] {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #4ade80;
+  background: #22C55E;
   animation: pulseDot 2s infinite
 }
 
@@ -2141,7 +2045,7 @@ button.tool[aria-pressed="true"] {
 }
 
 .hero-stats {
-  background: rgba(10, 10, 18, 0.7)
+  background: transparent
 }
 
 .hero-stats dd {
@@ -2181,11 +2085,11 @@ button.tool[aria-pressed="true"] {
 }
 
 .card-media .art {
-  background: radial-gradient(circle at 50% 60%, #15152a, #050508)
+  background: var(--drawing)
 }
 
 .cell-stage {
-  background: radial-gradient(circle at 50% 80%, #17172c, #050508)
+  background: var(--drawing)
 }
 
 .project-link {
@@ -2203,17 +2107,17 @@ button.tool[aria-pressed="true"] {
 }
 
 button.tool:hover {
-  box-shadow: 0 0 18px rgba(129, 140, 248, 0.35)
+  box-shadow: 0 0 18px rgba(0, 71, 171, 0.35)
 }
 
 button.tool[aria-pressed="true"] {
-  background: linear-gradient(90deg, var(--blue), var(--accent));
-  color: #000
+  background: var(--blue);
+  color: #fff
 }
 
 .tool-readout {
-  border-color: rgba(129, 140, 248, 0.5);
-  box-shadow: 0 0 40px rgba(129, 140, 248, 0.12)
+  border-color: rgba(0, 71, 171, 0.5);
+  box-shadow: 0 0 40px rgba(0, 71, 171, 0.12)
 }
 
 .timeline-item {
@@ -2221,8 +2125,8 @@ button.tool[aria-pressed="true"] {
 }
 
 .timeline-card:hover {
-  border-color: rgba(129, 140, 248, 0.4);
-  box-shadow: 0 8px 40px rgba(129, 140, 248, 0.12)
+  border-color: rgba(0, 71, 171, 0.4);
+  box-shadow: 0 8px 40px rgba(0, 71, 171, 0.12)
 }
 
 #experience,
@@ -2232,16 +2136,15 @@ button.tool[aria-pressed="true"] {
 
 /* the robot stays visible through the boxes */
 .social-front {
-  background: rgba(10, 10, 18, 0.28);
-  text-shadow: 0 1px 8px #000
+  background: rgba(250, 250, 247, 0.55)
 }
 
 .social-card>div {
-  border-color: rgba(255, 255, 255, 0.16)
+  border-color: var(--line)
 }
 
 #contact-form {
-  background: rgba(8, 8, 14, 0.55)
+  background: rgba(250, 250, 247, 0.92)
 }
 
 @media(max-width:1200px) {
@@ -2349,10 +2252,6 @@ button.tool[aria-pressed="true"] {
   .card-grid,
 .tool-board {
     grid-template-columns: minmax(0, 1fr)
-  }
-
-  .hero-overlay {
-    display: none
   }
 
   .tool-readout {
@@ -2570,8 +2469,8 @@ button.tool[aria-pressed="true"] {
   }
 
   @keyframes light-up {
-    from { color: #343a4c }
-    to { color: #c3ccdb }
+    from { color: #B9BBBE }
+    to { color: #4A4D52 }
   }
 }
 
@@ -2581,7 +2480,7 @@ button.tool[aria-pressed="true"] {
 }
 
 #nav-links a[aria-current] {
-  color: var(--white)
+  color: var(--ink)
 }
 
 #nav-links a:not(.nav-cta)::after {
@@ -2632,7 +2531,7 @@ button.tool[aria-pressed="true"] {
   display: block;
   width: 100%;
   height: 100%;
-  background: radial-gradient(circle at 50% 70%, #17172c, #050508)
+  background: var(--drawing)
 }
 
 .doors {
@@ -2690,7 +2589,7 @@ button.tool[aria-pressed="true"] {
 }
 
 .door:hover .door-arrow::before {
-  border-color: #000;
+  border-color: #fff;
   transform: translateX(3px) rotate(45deg)
 }
 
@@ -2718,7 +2617,7 @@ button.tool[aria-pressed="true"] {
   .case {
     position: sticky;
     top: 92px;
-    background: #0a0a10
+    background: var(--glass)
   }
 }
 
@@ -2799,5 +2698,183 @@ button.tool[aria-pressed="true"] {
   .contact-spline {
     -webkit-mask-image: linear-gradient(#000 75%, transparent), linear-gradient(90deg, transparent, #000 22%, #000 70%, transparent);
     mask-image: linear-gradient(#000 75%, transparent), linear-gradient(90deg, transparent, #000 22%, #000 70%, transparent)
+  }
+}
+
+/* ========== BLUEPRINT ========== */
+/* The drafting grid sits on the paper itself, so everything is drawn on top of it */
+body {
+  background-image:
+    linear-gradient(rgba(17, 17, 17, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(17, 17, 17, .05) 1px, transparent 1px);
+  background-size: 56px 56px
+}
+
+::selection {
+  background: var(--blue);
+  color: #fff
+}
+
+.skip-link {
+  background: var(--blue);
+  color: #fff
+}
+
+/* The name is ink. When it flickers, a cobalt edge shows, like a print slightly out of register. */
+#hero-name {
+  color: var(--blue)
+}
+
+.glitch::before,
+.glitch::after {
+  color: var(--ink)
+}
+
+.typewriter {
+  color: var(--blue)
+}
+
+.hero-stats dd {
+  background: none;
+  color: var(--ink);
+  -webkit-text-fill-color: currentColor
+}
+
+.hero-stats {
+  border-block: 0;
+  border-top: 1px solid var(--line);
+  background: rgba(244, 244, 240, .94)
+}
+
+.magnetic-btn {
+  border-color: #3F3F46;
+  color: var(--ink)
+}
+
+.magnetic-btn:hover {
+  border-color: var(--blue);
+  color: #fff
+}
+
+.magnetic-btn.solid {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: #fff
+}
+
+.magnetic-btn.solid::before {
+  background: var(--accent)
+}
+
+.nav-cta,
+#nav-links .nav-cta {
+  color: var(--ink) !important
+}
+
+.nav-cta:hover,
+#nav-links .nav-cta:hover {
+  color: #fff !important
+}
+
+.badge {
+  border-color: rgba(0, 71, 171, .35);
+  background: var(--surface)
+}
+
+.social-back {
+  background: var(--blue);
+  color: #fff
+}
+
+.form-group input,
+.form-group textarea {
+  border-color: var(--edge)
+}
+
+.form-group input:focus~label,
+.form-group input:valid~label,
+.form-group textarea:focus~label,
+.form-group textarea:valid~label {
+  background: #fff
+}
+
+.neon-resume-btn {
+  box-shadow: none
+}
+
+.neon-resume-btn:hover {
+  box-shadow: 0 8px 28px rgba(0, 71, 171, .25)
+}
+
+button.tool[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff
+}
+
+button.tool:hover {
+  box-shadow: 0 0 0 1px var(--blue)
+}
+
+.glass:hover {
+  box-shadow: 0 10px 32px rgba(17, 17, 17, .08)
+}
+
+/* Registration marks in the corners of the landing */
+.reg-marks {
+  --mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='29' height='29' fill='none' stroke='%23111' stroke-opacity='.5'%3E%3Cpath d='M14.5 0v29M0 14.5h29'/%3E%3Ccircle cx='14.5' cy='14.5' r='6'/%3E%3C/svg%3E");
+  position: absolute;
+  inset: 90px 2.2vw 114px;
+  pointer-events: none;
+  background: var(--mark) 0 0, var(--mark) 100% 0, var(--mark) 0 100%, var(--mark) 100% 100%;
+  background-repeat: no-repeat
+}
+
+/* The notes beside the robot open the part of the project they describe */
+.callouts a {
+  transition: color .2s
+}
+
+.callouts em {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-weight: 600;
+  color: var(--blue);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  transition: text-decoration-color .2s
+}
+
+.callouts a:hover em,
+.callouts a:focus-visible em {
+  text-decoration-color: currentColor
+}
+
+.case-notes>div {
+  scroll-margin-top: 200px
+}
+
+/* marks the part that a note or button pointed to */
+.case-notes>.point-out {
+  animation: point-out 2.6s .8s ease-out both
+}
+
+@keyframes point-out {
+
+  0%,
+  45% {
+    background: rgba(0, 71, 171, .12);
+    box-shadow: -20px 0 0 rgba(0, 71, 171, .12), 20px 0 0 rgba(0, 71, 171, .12)
+  }
+}
+
+@media(max-width:768px) {
+  .reg-marks {
+    display: none
+  }
+
+  #nav-links {
+    border-left: 1px solid var(--line)
   }
 }

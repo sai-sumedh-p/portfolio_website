@@ -1,73 +1,3 @@
-// ========== PARTICLE SYSTEM ==========
-(function initParticles() {
-  var c = document.getElementById('particles-canvas');
-  if (!c) return;
-  var ctx = c.getContext('2d');
-  var W, H;
-  function resize() { W = c.width = window.innerWidth; H = c.height = window.innerHeight; }
-  resize();
-  window.addEventListener('resize', resize);
-
-  var dots = [];
-  var COUNT = window.innerWidth < 768 ? 50 : 120;
-  var mx = W / 2, my = H / 2;
-  document.addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; });
-
-  for (var i = 0; i < COUNT; i++) {
-    var z = Math.random() * 2 + 0.5;
-    dots.push({ x: Math.random() * W, y: Math.random() * H, vx: (Math.random() - 0.5) * 0.6 * z, vy: (Math.random() - 0.5) * 0.6 * z, r: (Math.random() * 1.5 + 0.5) * z, z: z });
-  }
-
-  // Lines are grouped by opacity so each group is a single stroke call
-  var LEVELS = 6, RANGE = 130;
-  var lines = [];
-  for (var l = 0; l < LEVELS; l++) lines.push([]);
-
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    for (var i = 0; i < dots.length; i++) {
-      var d = dots[i];
-      d.x += d.vx; d.y += d.vy;
-      if (d.x < 0 || d.x > W) d.vx *= -1;
-      if (d.y < 0 || d.y > H) d.vy *= -1;
-
-      var dx = d.x - mx, dy = d.y - my;
-      var dist = Math.sqrt(dx * dx + dy * dy);
-      if (dist < 200 && dist > 0) { d.x += (dx / dist) * 1.5 * d.z; d.y += (dy / dist) * 1.5 * d.z; }
-
-      ctx.beginPath();
-      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(129,140,248,' + (0.4 * d.z) + ')';
-      ctx.fill();
-
-      for (var j = i + 1; j < dots.length; j++) {
-        var d2 = dots[j];
-        var ex = d.x - d2.x;
-        if (ex > RANGE || ex < -RANGE) continue;
-        var ey = d.y - d2.y;
-        var sq = ex * ex + ey * ey;
-        if (sq < RANGE * RANGE) {
-          var level = Math.floor((1 - Math.sqrt(sq) / RANGE) * LEVELS);
-          lines[Math.min(level, LEVELS - 1)].push(d.x, d.y, d2.x, d2.y);
-        }
-      }
-    }
-    for (var g = 0; g < LEVELS; g++) {
-      var group = lines[g];
-      ctx.beginPath();
-      for (var n = 0; n < group.length; n += 4) {
-        ctx.moveTo(group[n], group[n + 1]);
-        ctx.lineTo(group[n + 2], group[n + 3]);
-      }
-      ctx.strokeStyle = 'rgba(129,140,248,' + ((g + 0.5) / LEVELS * 0.35) + ')';
-      ctx.stroke();
-      group.length = 0;
-    }
-    requestAnimationFrame(draw);
-  }
-  draw();
-})();
-
 // ========== TYPEWRITER ==========
 (function typewriter() {
   var el = document.getElementById('hero-typed');
@@ -207,6 +137,30 @@ document.querySelectorAll('.filter-btn').forEach(function (btn) {
       }
     });
   });
+});
+
+// ========== JUMPS INTO A PROJECT ==========
+// The project files slide over each other, so the browser cannot tell where one really is.
+// This brings the whole file into view and marks the part that was asked for.
+document.addEventListener('click', function (e) {
+  var link = e.target.closest('a[href^="#"]');
+  var part = link && link.hash.length > 1 && document.getElementById(link.hash.slice(1));
+  var file = part && part.closest('.case');
+  if (!file || e.ctrlKey || e.metaKey) return;
+  e.preventDefault();
+  if (file.classList.contains('hidden')) document.querySelector('.filter-btn[data-filter="all"]').click();
+  var list = file.parentElement, gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+  var top = list.getBoundingClientRect().top + scrollY - 92; // just below the menu
+  for (var el = list.firstElementChild; el !== file; el = el.nextElementSibling) if (el.offsetHeight) top += el.offsetHeight + gap;
+  // On small screens the file is taller than the window, so go to the part itself
+  var inside = part.getBoundingClientRect().top - file.getBoundingClientRect().top;
+  if (part !== file && inside + part.offsetHeight > innerHeight - 110) top += inside - 40;
+  scrollTo({ top: top, behavior: 'smooth' });
+  history.pushState(null, '', link.hash);
+  if (part === file) return;
+  part.classList.remove('point-out');
+  void part.offsetWidth; // so the highlight plays again
+  part.classList.add('point-out');
 });
 
 // ========== NAV TOGGLE ==========

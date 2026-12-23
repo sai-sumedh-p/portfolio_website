@@ -1,7 +1,7 @@
 /* Interactive demos for the Ongoing and Coursework pages. Each one only runs while on screen. */
 (function () {
   var SVG = 'http://www.w3.org/2000/svg';
-  var BLUE = '#818cf8', PURPLE = '#a78bfa', LIGHT = '#e2e8f0', DIM = '#40406a', FILL = '#12121f';
+  var BLUE = '#0047AB', PURPLE = '#0047AB', LIGHT = '#111111', DIM = '#A4A8AF', FILL = '#FFFFFF';
   var deg = function (r) { return Math.round(Math.atan2(Math.sin(r), Math.cos(r)) * 180 / Math.PI) + '°'; };
   function make(parent, tag, attrs) {
     var el = document.createElementNS(SVG, tag);
@@ -17,7 +17,7 @@
       if (!entries[entries.length - 1].isIntersecting) return;
       last = performance.now();
       frame = requestAnimationFrame(function loop(now) {
-        tick(Math.min((now - last) / 1000, 0.05));
+        tick(Math.max(0, Math.min((now - last) / 1000, 0.05)));
         last = now;
         frame = requestAnimationFrame(loop);
       });
@@ -40,7 +40,7 @@
     for (var x = 60; x <= 700; x += 40) make(svg, 'path', { d: 'M' + x + ' ' + (TABLE + 8) + 'v' + (x % 80 ? 6 : 11), stroke: DIM, 'stroke-width': 2 });
     var goal = make(svg, 'rect', { width: SIZE, height: SIZE, rx: 3, fill: 'none', stroke: LIGHT, 'stroke-width': 1.5, 'stroke-dasharray': '4 5', opacity: 0 });
     var block = make(svg, 'rect', { width: SIZE, height: SIZE, rx: 3, fill: PURPLE });
-    make(svg, 'path', { d: 'M' + (BASE.x - 24) + ' ' + BASE.y + 'L' + (BASE.x - 44) + ' ' + TABLE + 'H' + (BASE.x + 44) + 'L' + (BASE.x + 24) + ' ' + BASE.y + 'Z', fill: '#1b1b30' });
+    make(svg, 'path', { d: 'M' + (BASE.x - 24) + ' ' + BASE.y + 'L' + (BASE.x - 44) + ' ' + TABLE + 'H' + (BASE.x + 44) + 'L' + (BASE.x + 24) + ' ' + BASE.y + 'Z', fill: '#C8D3E4' });
     var arm1 = make(svg, 'path', { stroke: BLUE, 'stroke-width': 22, 'stroke-linecap': 'round' });
     var arm1in = make(svg, 'path', { stroke: FILL, 'stroke-width': 18, 'stroke-linecap': 'round' });
     var arm2 = make(svg, 'path', { stroke: BLUE, 'stroke-width': 17, 'stroke-linecap': 'round' });
@@ -194,7 +194,7 @@
       // the line to follow
       ctx.beginPath();
       for (var s = 0; s <= W; s += 6) ctx.lineTo(s, mid + line(x + (s - robot) / k2) * k2);
-      ctx.strokeStyle = '#2b2b45'; ctx.lineWidth = 16; ctx.stroke();
+      ctx.strokeStyle = '#C6C9CE'; ctx.lineWidth = 16; ctx.stroke();
       ctx.strokeStyle = LIGHT; ctx.lineWidth = 3; ctx.stroke();
       // where the robot has been
       ctx.beginPath();
@@ -203,7 +203,7 @@
       // the robot
       ctx.save();
       ctx.translate(robot, mid + y * k2); ctx.rotate(heading); ctx.scale(k2, k2);
-      ctx.fillStyle = '#000'; ctx.strokeStyle = BLUE; ctx.lineWidth = 2.5;
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = BLUE; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.roundRect(-24, -15, 42, 30, 6); ctx.fill(); ctx.stroke();
       ctx.fillStyle = BLUE;
       ctx.fillRect(-18, -21, 18, 6); ctx.fillRect(-18, 15, 18, 6);
@@ -212,12 +212,12 @@
       ctx.restore();
       // error over time
       var gy = H - graph / 2 - 6;
-      ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(17,17,17,.16)'; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, H - graph - 6); ctx.lineTo(W, H - graph - 6); ctx.moveTo(16, gy); ctx.lineTo(W - 16, gy); ctx.stroke();
       ctx.beginPath();
       errors.forEach(function (v, i) { ctx.lineTo(16 + i / 259 * (W - 32), gy + Math.max(-1, Math.min(1, v / 45)) * graph * 0.4); });
       ctx.strokeStyle = BLUE; ctx.lineWidth = 2; ctx.stroke();
-      ctx.fillStyle = '#94a0b8'; ctx.font = '13px "Space Grotesk", sans-serif'; ctx.fillText('Error over time', 16, H - graph + 12);
+      ctx.fillStyle = '#4A4D52'; ctx.font = '13px "Space Grotesk", sans-serif'; ctx.fillText('Error over time', 16, H - graph + 12);
     });
   })();
 
@@ -228,14 +228,14 @@
     var B = { x: 320, y: 310 }, A = 140, C = 105, up = false, target = { x: 440, y: 170 }, shown = { x: 440, y: 170 };
     var status = document.getElementById('ik-status'), button = document.getElementById('ik-flip');
     var arc = function (r) { return 'M' + (B.x - r) + ' ' + B.y + 'A' + r + ' ' + r + ' 0 0 1 ' + (B.x + r) + ' ' + B.y; };
-    make(svg, 'path', { d: arc(A + C), stroke: DIM, 'stroke-width': 2, 'stroke-dasharray': '3 8', fill: 'rgba(129,140,248,.05)' });
-    make(svg, 'path', { d: arc(A - C), stroke: DIM, 'stroke-width': 2, 'stroke-dasharray': '3 8', fill: '#050508' });
+    make(svg, 'path', { d: arc(A + C), stroke: DIM, 'stroke-width': 2, 'stroke-dasharray': '3 8', fill: 'rgba(0,71,171,.05)' });
+    make(svg, 'path', { d: arc(A - C), stroke: DIM, 'stroke-width': 2, 'stroke-dasharray': '3 8', fill: '#F4F4F0' });
     make(svg, 'path', { d: 'M40 ' + B.y + 'H600', stroke: DIM, 'stroke-width': 2 });
     var ghost = make(svg, 'path', { stroke: DIM, 'stroke-width': 5, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
     var arm = make(svg, 'path', { stroke: BLUE, 'stroke-width': 13, fill: 'none', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
-    var elbow = make(svg, 'circle', { r: 9, fill: '#050508', stroke: BLUE, 'stroke-width': 3 });
-    make(svg, 'circle', { cx: B.x, cy: B.y, r: 12, fill: '#050508', stroke: BLUE, 'stroke-width': 3 });
-    var halo = make(svg, 'circle', { r: 26, fill: 'rgba(167,139,250,.16)', stroke: PURPLE, 'stroke-width': 1.5, class: 'grab' });
+    var elbow = make(svg, 'circle', { r: 9, fill: '#F4F4F0', stroke: BLUE, 'stroke-width': 3 });
+    make(svg, 'circle', { cx: B.x, cy: B.y, r: 12, fill: '#F4F4F0', stroke: BLUE, 'stroke-width': 3 });
+    var halo = make(svg, 'circle', { r: 26, fill: 'rgba(0,71,171,.14)', stroke: PURPLE, 'stroke-width': 1.5, class: 'grab' });
     var dot = make(svg, 'circle', { r: 7, fill: LIGHT, 'pointer-events': 'none' });
     var a1 = document.getElementById('ik-a1'), a2 = document.getElementById('ik-a2');
 
@@ -274,6 +274,125 @@
       a1.textContent = deg(q[0]); a2.textContent = deg(q[1]);
       var d = Math.hypot(target.x - B.x, target.y - B.y), text = d > A + C ? 'Out of reach' : d < A - C ? 'Too close to the base' : 'In reach';
       if (status.textContent !== text) { status.textContent = text; status.dataset.state = text === 'In reach' ? 'good' : 'bad'; }
+    });
+  })();
+
+  // ========== ONGOING: ROBOT AMONG MOVING OBSTACLES ==========
+  // The dynamic window approach: try a few speeds and turns, imagine where each one leads while the
+  // obstacles keep moving, and take the best.
+  (function () {
+    var canvas = document.getElementById('nav-demo');
+    if (!canvas) return;
+    var ctx = canvas.getContext('2d'), W = 0, H = 0, dpr = 1;
+    var R = 15, TOP = 95, SPIN = 3, AHEAD = 1.3, SLICES = 9;
+    var bot = null, goal, obstacles, options = [], best = null, trail = [], think = 0, goals = 0, hits = 0, touching = false;
+    var showGoals = document.getElementById('nav-goals'), showHits = document.getElementById('nav-hits');
+    var pick = function (a, b) { return a + Math.random() * (b - a); };
+
+    function newGoal() {
+      for (var k = 0; k < 30; k++) {
+        goal = { x: pick(50, W - 50), y: pick(50, H - 50) };
+        if (Math.hypot(goal.x - bot.x, goal.y - bot.y) > Math.min(W, H) * 0.6) return;
+      }
+    }
+    new ResizeObserver(function () {
+      dpr = Math.min(devicePixelRatio, 2);
+      W = canvas.clientWidth; H = canvas.clientHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      if (!W) return;
+      bot = { x: 50, y: H / 2, a: 0, v: 0, w: 0 };
+      trail = [];
+      var count = W < 500 ? 4 : 7;
+      obstacles = Array.from({ length: count }, function (_, i) {
+        var a = pick(0, 6.28), s = pick(22, 44);
+        return { x: W * (0.25 + 0.65 * i / count), y: pick(50, H - 50), vx: Math.cos(a) * s, vy: Math.sin(a) * s, r: pick(13, 22) };
+      });
+      newGoal();
+    }).observe(canvas);
+
+    canvas.addEventListener('click', function (e) {
+      var box = canvas.getBoundingClientRect();
+      goal = { x: Math.max(24, Math.min(W - 24, e.clientX - box.left)), y: Math.max(24, Math.min(H - 24, e.clientY - box.top)) };
+    });
+    canvas.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); newGoal(); } });
+
+    function imagine(v, w) {
+      var x = bot.x, y = bot.y, a = bot.a, path = [[x, y]], room = 1e9, dt = AHEAD / SLICES;
+      for (var i = 1; i <= SLICES; i++) {
+        a += w * dt; x += v * Math.cos(a) * dt; y += v * Math.sin(a) * dt;
+        path.push([x, y]);
+        room = Math.min(room, x - R, y - R, W - x - R, H - y - R);
+        for (var k = 0; k < obstacles.length; k++) {
+          var o = obstacles[k];
+          room = Math.min(room, Math.hypot(o.x + o.vx * i * dt - x, o.y + o.vy * i * dt - y) - o.r - R);
+        }
+      }
+      var before = Math.hypot(goal.x - bot.x, goal.y - bot.y), after = Math.hypot(goal.x - x, goal.y - y);
+      var off = Math.abs(Math.atan2(Math.sin(Math.atan2(goal.y - y, goal.x - x) - a), Math.cos(Math.atan2(goal.y - y, goal.x - x) - a)));
+      var score = (before - after) * 1.5 - off * 14 * Math.min(1, after / 60) + Math.min(room, 34) * 1.6 - (room < 5 ? 260 - room * 6 : 0);
+      return { v: v, w: w, path: path, score: score, safe: room > 5 };
+    }
+    function decide() {
+      options = [];
+      for (var i = -1; i <= 4; i++) for (var j = -5; j <= 5; j++) options.push(imagine(TOP * i / 4 * (i < 0 ? 1.6 : 1), SPIN * j / 5));
+      best = options.reduce(function (a, b) { return b.score > a.score ? b : a; });
+    }
+
+    whileVisible(canvas, function (dt) {
+      if (!W) return;
+      if ((think -= dt) <= 0 || !best) { think = 0.08; decide(); }
+      bot.v += Math.max(-260 * dt, Math.min(260 * dt, best.v - bot.v));
+      bot.w += Math.max(-14 * dt, Math.min(14 * dt, best.w - bot.w));
+      bot.a += bot.w * dt;
+      bot.x = Math.max(R, Math.min(W - R, bot.x + bot.v * Math.cos(bot.a) * dt));
+      bot.y = Math.max(R, Math.min(H - R, bot.y + bot.v * Math.sin(bot.a) * dt));
+      var touch = false;
+      obstacles.forEach(function (o) {
+        o.x += o.vx * dt; o.y += o.vy * dt;
+        if (o.x < o.r || o.x > W - o.r) { o.vx = o.x < o.r ? Math.abs(o.vx) : -Math.abs(o.vx); }
+        if (o.y < o.r || o.y > H - o.r) { o.vy = o.y < o.r ? Math.abs(o.vy) : -Math.abs(o.vy); }
+        if (Math.hypot(o.x - bot.x, o.y - bot.y) < o.r + R - 1) touch = true;
+      });
+      if (touch && !touching) showHits.textContent = ++hits;
+      touching = touch;
+      trail.push([bot.x, bot.y]); if (trail.length > 160) trail.shift();
+      if (Math.hypot(goal.x - bot.x, goal.y - bot.y) < R + 8) { showGoals.textContent = ++goals; newGoal(); }
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, W, H);
+      ctx.lineCap = ctx.lineJoin = 'round';
+      var draw = function (points, colour, width) {
+        ctx.beginPath(); points.forEach(function (p) { ctx.lineTo(p[0], p[1]); });
+        ctx.strokeStyle = colour; ctx.lineWidth = width; ctx.stroke();
+      };
+      // laser scan: stops at the first thing it meets
+      ctx.beginPath();
+      for (var i = 0; i < 48; i++) {
+        var a = bot.a + i / 48 * 6.2832, dx = Math.cos(a), dy = Math.sin(a), reach = 120;
+        obstacles.forEach(function (o) {
+          var along = (o.x - bot.x) * dx + (o.y - bot.y) * dy, side = Math.abs((o.x - bot.x) * dy - (o.y - bot.y) * dx);
+          if (along > 0 && side < o.r) reach = Math.min(reach, along - Math.sqrt(o.r * o.r - side * side));
+        });
+        ctx.moveTo(bot.x + dx * R, bot.y + dy * R); ctx.lineTo(bot.x + dx * reach, bot.y + dy * reach);
+      }
+      ctx.strokeStyle = 'rgba(17,17,17,.09)'; ctx.lineWidth = 1; ctx.stroke();
+      options.forEach(function (o) { if (o.safe && o.v > 0) draw(o.path, 'rgba(0,71,171,.13)', 1); });
+      draw(trail, 'rgba(17,17,17,.28)', 1.5);
+      draw(best.path, BLUE, 3);
+      obstacles.forEach(function (o) {
+        ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, 7); ctx.fillStyle = '#4A4D52'; ctx.fill();
+        draw([[o.x, o.y], [o.x + o.vx * 0.9, o.y + o.vy * 0.9]], 'rgba(17,17,17,.45)', 1.5);
+      });
+      // goal
+      ctx.strokeStyle = BLUE; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(goal.x, goal.y, 11, 0, 7);
+      ctx.moveTo(goal.x - 17, goal.y); ctx.lineTo(goal.x + 17, goal.y); ctx.moveTo(goal.x, goal.y - 17); ctx.lineTo(goal.x, goal.y + 17); ctx.stroke();
+      // robot
+      ctx.save(); ctx.translate(bot.x, bot.y); ctx.rotate(bot.a);
+      ctx.fillStyle = '#111'; ctx.fillRect(-7, -R - 3, 14, 5); ctx.fillRect(-7, R - 2, 14, 5);
+      ctx.beginPath(); ctx.arc(0, 0, R, 0, 7); ctx.fillStyle = BLUE; ctx.fill();
+      ctx.beginPath(); ctx.moveTo(9, 0); ctx.lineTo(-3, -6); ctx.lineTo(-3, 6); ctx.fillStyle = '#fff'; ctx.fill();
+      ctx.restore();
     });
   })();
 })();

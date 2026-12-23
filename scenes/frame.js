@@ -61,7 +61,7 @@
   tell({ type: 'hello' });
 
   var goal, pose, bot, lens, before = 0;
-  var drawn = false; // floorIsDark() needs the original view, so the robot only moves after that
+  var drawn = false; // isLit() needs the original view, so the robot only moves after that
   function follow(now) {
     requestAnimationFrame(follow);
     var app = viewer && viewer._spline, camera = app && app._camera;
@@ -85,6 +85,73 @@
     if (bot) bot.rotation.y = pose.turn;
     camera.zoom = pose.zoom;
     camera.updateProjectionMatrix();
+    draft(camera, now / 1000);
+  }
+
+  // Drafting rings, floor marks and the robot's shadow, drawn on a sheet behind the 3D picture.
+  // Everything has a place in the scene, so it moves and scales together with the robot.
+  var sheet, pen, W, H;
+  var ink = function (alpha) { return 'rgba(17,17,17,' + alpha + ')'; };
+  // Clears the sheet and returns a function that finds where a point of the scene is on screen
+  function newSheet(camera) {
+    if (!sheet) { sheet = document.createElement('canvas'); document.body.prepend(sheet); pen = sheet.getContext('2d'); }
+    var dpr = Math.min(devicePixelRatio, 2);
+    W = innerWidth; H = innerHeight;
+    if (sheet.width !== Math.round(W * dpr) || sheet.height !== Math.round(H * dpr)) { sheet.width = Math.round(W * dpr); sheet.height = Math.round(H * dpr); }
+    pen.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pen.clearRect(0, 0, W, H);
+    var Point = camera.position.constructor;
+    return function (x, y, z) { var p = new Point(x, y, z).project(camera); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
+  }
+  function shadow(at, x, y, z, r, dark) {
+    var p = at(x, y, z), rx = Math.hypot(at(x + r, y, z)[0] - p[0], at(x, y, z + r)[0] - p[0]);
+    var ry = Math.max(Math.abs(at(x, y, z + r)[1] - at(x, y, z - r)[1]), Math.abs(at(x + r, y, z)[1] - at(x - r, y, z)[1])) / 2;
+    var g = pen.createRadialGradient(0, 0, 0, 0, 0, 1);
+    g.addColorStop(0, ink(dark)); g.addColorStop(0.45, ink(dark * 0.55)); g.addColorStop(1, ink(0));
+    pen.save(); pen.translate(p[0], p[1]); pen.scale(rx, ry);
+    pen.fillStyle = g; pen.beginPath(); pen.arc(0, 0, 1, 0, 7); pen.fill(); pen.restore();
+  }
+
+  function draft(camera, time) {
+    var at = newSheet(camera);
+    var line = function (a, b) { pen.moveTo(a[0], a[1]); pen.lineTo(b[0], b[1]); };
+
+    // rings on the wall behind the robot
+    var c = at(-14, 545, -3620), unit = at(446, 545, -3620)[0] - c[0]; // 460 in the scene
+    var ring = function (r, width, alpha, from, to) {
+      pen.beginPath(); pen.arc(c[0], c[1], r * unit, from || 0, to || Math.PI * 2);
+      pen.lineWidth = width; pen.strokeStyle = ink(alpha); pen.stroke();
+    };
+    var ray = function (angle, r1, r2) {
+      var x = Math.cos(angle) * unit, y = Math.sin(angle) * unit;
+      line([c[0] + x * r1, c[1] + y * r1], [c[0] + x * r2, c[1] + y * r2]);
+    };
+    pen.beginPath(); pen.arc(c[0], c[1], 0.7 * unit, 0, Math.PI * 2); pen.fillStyle = ink(0.035); pen.fill();
+    ring(1, 1.5, 0.25); ring(0.93, 1, 0.25); ring(0.84, 1, 0.25); ring(0.7, 1.5, 0.25);
+    ring(0.84, 3, 0.3, time * 0.12, time * 0.12 + 0.9);
+    ring(0.84, 3, 0.3, time * 0.12 + Math.PI, time * 0.12 + Math.PI + 0.9);
+    pen.beginPath();
+    for (var i = 0; i < 120; i++) ray(i * Math.PI / 60 - time * 0.03, i % 10 ? 0.965 : 0.93, 1);
+    for (i = 0; i < 4; i++) ray(i * Math.PI / 2, 0.64, 1.1); // reticle
+    pen.lineWidth = 1; pen.strokeStyle = ink(0.25); pen.stroke();
+
+    // marks on the floor, and a soft shadow where the feet touch it
+    var X = -3, Y = -90, Z = -680;
+    var floor = function (r, width, alpha) {
+      pen.beginPath();
+      for (var k = 0; k <= 72; k++) { var a = k * Math.PI / 36, p = at(X + Math.cos(a) * r, Y, Z + Math.sin(a) * r); pen.lineTo(p[0], p[1]); }
+      pen.lineWidth = width; pen.strokeStyle = ink(alpha); pen.stroke();
+    };
+    floor(145, 1.5, 0.25); floor(265, 1, 0.25); floor(280, 1, 0.18); floor(430, 1, 0.14);
+    pen.beginPath();
+    for (i = 0; i < 72; i++) {
+      var a = i * Math.PI / 36, far = i % 6 ? 292 : 312;
+      line(at(X + Math.cos(a) * 280, Y, Z + Math.sin(a) * 280), at(X + Math.cos(a) * far, Y, Z + Math.sin(a) * far));
+    }
+    line(at(X - 520, Y, Z), at(X + 520, Y, Z)); line(at(X, Y, Z - 520), at(X, Y, Z + 430));
+    pen.lineWidth = 1; pen.strokeStyle = ink(0.2); pen.stroke();
+    var turn = pose.turn, sx = Math.cos(turn) * 49, sz = -Math.sin(turn) * 49;
+    shadow(at, X, Y, Z, 175, 0.34); shadow(at, X - sx, Y, Z - sz, 55, 0.5); shadow(at, X + sx, Y, Z + sz, 55, 0.5);
   }
 
   function hideBadge() {
@@ -97,8 +164,9 @@
     var canvas = viewer._spline.canvas, frames = 0, attempt = 0;
     canvas.addEventListener('rendered', function check() {
       frames++;
-      if (style !== 'hero' ? frames < 4 : !(attempt && floorIsDark(canvas))) {
-        if (style === 'hero' && frames % 8 === 0) setTimeout(recolour, 0, ++attempt); // changes made during a draw are lost
+      if (style !== 'hero' ? frames < 14 : !(attempt && isLit(canvas))) {
+        // changes made during a draw are lost, so they wait until it is over
+        if (style === 'hero' ? frames % 8 === 0 : frames % 4 === 0) setTimeout(style === 'hero' ? recolour : relight, 0, ++attempt);
         return;
       }
       canvas.removeEventListener('rendered', check);
@@ -107,35 +175,57 @@
     });
   }
 
-  // The hero scene keeps its black, white and purple. Only the grey floor is darkened and the
-  // solid back walls are hidden, so the page's moving particles show through. In scene order.
-  var KEEP = '', HIDE = null, FLOOR = '#0a0a12';
-  var COLORS = [HIDE, HIDE, HIDE, HIDE, FLOOR, '#3a3d6b', FLOOR, KEEP, KEEP, FLOOR, FLOOR];
+  // Contact robot: cobalt and white light instead of purple and red, and a shadow instead of the floor
+  function relight(attempt) {
+    var app = viewer._spline, spots = 0, shade = attempt % 2;
+    app.setBackgroundColor('transparent');
+    app._scene.traverse(function (o) {
+      if (o.name === 'Plane') o.visible = false;
+      if (o.isSpotLight) {
+        app._createProxyObject(o).color = spots++ ? (shade ? '#ffffff' : '#fffffe') : (shade ? '#2468e0' : '#2468e1');
+      }
+      if (!/^Bot/.test(o.name) || !o.isMesh) return;
+      var paint = app._createProxyObject(o).material.layers.find(function (l) { return l.type === 'gradient'; });
+      if (paint) for (var i = 0; i < paint.colors.length; i++) paint.colors[i] = i ? (shade ? '#0047ab' : '#0047ac') : '#2468e0';
+    });
+    app.requestRender();
+    if (attempt === 1) viewer._spline.canvas.addEventListener('rendered', function () { shadow(newSheet(app._camera), 1, -240, -204, 150, 0.4); });
+  }
+
+  // For the light page the scene's own walls, floor and glowing rings are hidden (draft() draws new
+  // ones). The robot was lit for a black room, so its panels and joints are lifted to graphite.
+  var PANEL = '#474e5a', JOINT = '#23272d';
 
   function recolour(attempt) {
     var app = viewer._spline;
     app.setBackgroundColor('transparent');
-    app._scene.children[0].children
-      .filter(function (o) { return /soap|box/i.test(o.name); })
-      .forEach(function (o, i) {
-        if (COLORS[i] === HIDE) o.visible = false;
-        if (!COLORS[i]) return;
-        var mesh = o.isMesh ? o : o.children[0];
-        // Use find(), not forEach(): Spline drops the change when every layer is visited
-        var layer = app._createProxyObject(mesh).material.layers.find(function (l) { return l.type === 'color'; });
-        // Setting the same value twice does nothing, so every other try is one shade off
-        layer.color = attempt % 2 ? COLORS[i] : COLORS[i].slice(0, -1) + (COLORS[i].slice(-1) === '0' ? '1' : '0');
-      });
+    app._scene.children[0].children.forEach(function (o) {
+      if (/soap|box/i.test(o.name)) o.visible = false;
+    });
+    app._scene.traverse(function (o) {
+      if (!o.isMesh) return;
+      var layers, find = function (type) { return layers.find(function (l) { return l.type === type; }); };
+      // Use find(), not forEach(): Spline drops the change when every layer is visited
+      try { layers = app._createProxyObject(o).material.layers; } catch (err) { return; }
+      var colour = find('color'), light = find('light');
+      if (!colour || !light || find('video')) return; // the face stays as it is
+      if (!o.part) o.part = light.mode === 3 ? PANEL : colour.color.r < 0.02 ? JOINT : 'none';
+      if (o.part === 'none') return;
+      if (o.part === PANEL) light.alpha = attempt % 2 ? 0.25 : 0.26;
+      // Setting the same value twice does nothing, so every other try is one shade off
+      colour.color = attempt % 2 ? o.part : o.part.slice(0, -1) + 'c';
+    });
     app.requestRender();
   }
 
   // Spline ignores colour changes until its materials are built, so recolour() is repeated
-  // until the floor (light grey in the original) has visibly turned dark
+  // until the robot's chest has visibly turned from black to graphite
   var probe = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-  function floorIsDark(canvas) {
-    probe.clearRect(0, 0, 1, 1);
-    probe.drawImage(canvas, canvas.width * 0.75, canvas.height * 0.8, 1, 1, 0, 0, 1, 1);
-    var p = probe.getImageData(0, 0, 1, 1).data;
-    return p[3] > 200 && p[0] < 40;
+  function isLit(canvas) {
+    probe.clearRect(0, 0, 60, 1);
+    probe.drawImage(canvas, canvas.width * 0.3, canvas.height * 0.42, canvas.width * 0.4, 2, 0, 0, 60, 1);
+    var d = probe.getImageData(0, 0, 60, 1).data, solid = 0, light = 0;
+    for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 200) { solid++; if (d[i] > 28) light++; }
+    return solid > 4 && light > solid * 0.6;
   }
 })();

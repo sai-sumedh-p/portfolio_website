@@ -96,12 +96,12 @@
 .bench-demo {
   padding: 20px 28px 28px;
   border-left: 1px solid var(--line);
-  background: radial-gradient(circle at 50% 70%, #15152a, #050508)
+  background: var(--drawing)
 }
 
 .demo-stage {
   min-height: 430px;
-  background: radial-gradient(circle at 50% 60%, #12121f, #050508)
+  background: var(--drawing)
 }
 
 .demo-stage>* {
@@ -131,7 +131,7 @@
 }
 
 .demo-hint strong {
-  color: var(--white)
+  color: var(--ink)
 }
 
 .readout {
@@ -198,7 +198,7 @@
 .sliders input::-webkit-slider-runnable-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--blue) var(--fill), #2b2b45 var(--fill))
+  background: linear-gradient(90deg, var(--blue) var(--fill), #BDBDB6 var(--fill))
 }
 
 .sliders input::-webkit-slider-thumb {
@@ -206,14 +206,14 @@
   height: 20px;
   margin-top: -8px;
   border-radius: 50%;
-  background: var(--white);
+  background: var(--blue);
   -webkit-appearance: none
 }
 
 .sliders input::-moz-range-track {
   height: 4px;
   border-radius: 2px;
-  background: linear-gradient(90deg, var(--blue) var(--fill), #2b2b45 var(--fill))
+  background: linear-gradient(90deg, var(--blue) var(--fill), #BDBDB6 var(--fill))
 }
 
 .sliders input::-moz-range-thumb {
@@ -221,7 +221,7 @@
   height: 20px;
   border: 0;
   border-radius: 50%;
-  background: var(--white)
+  background: var(--blue)
 }
 
 .presets {
@@ -243,7 +243,7 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #4ade80
+  background: #22C55E
 }
 
 .pid-status[data-state="ok"]::before {
@@ -251,7 +251,7 @@
 }
 
 .pid-status[data-state="bad"]::before {
-  background: #f87171
+  background: #D92D20
 }
 
 /* ========== ONGOING ========== */
@@ -270,10 +270,10 @@
   height: 60px;
   padding: 10px;
   margin-bottom: 18px;
-  border: 1px solid rgba(129, 140, 248, .35);
+  border: 1px solid rgba(0, 71, 171, .35);
   border-radius: 16px;
   color: var(--blue);
-  background: #0a0a12
+  background: var(--surface)
 }
 
 /* the line that joins one step to the next */
@@ -308,7 +308,7 @@
 .road li {
   position: relative;
   padding: 30px 32px 0 0;
-  border-top: 2px solid #2b2b45
+  border-top: 2px solid #BDBDB6
 }
 
 .road li::before {
@@ -429,7 +429,7 @@
   z-index: 20;
   margin: 0 -7vw;
   padding: 16px 7vw;
-  background: rgba(0, 0, 0, .94)
+  background: rgba(244, 244, 240, .96)
 }
 
 .photo-group {
@@ -463,8 +463,8 @@
   overflow: hidden;
   border: 0;
   border-radius: 14px;
-  background: #0d0d16;
-  color: var(--white);
+  background: var(--drawing);
+  color: var(--ink);
   font: inherit;
   cursor: zoom-in;
   opacity: 0;
@@ -499,7 +499,8 @@
   inset: auto 0 0;
   padding: 40px 16px 14px;
   text-align: left;
-  background: linear-gradient(transparent, rgba(0, 0, 0, .85))
+  color: #fff;
+  background: linear-gradient(transparent, rgba(0, 0, 0, .8))
 }
 
 .photo.empty {
@@ -507,8 +508,8 @@
   place-items: center;
   flex: 1 1 240px;
   height: 150px;
-  border: 1px dashed rgba(129, 140, 248, .28);
-  background: rgba(129, 140, 248, .03);
+  border: 1px dashed rgba(0, 71, 171, .28);
+  background: rgba(0, 71, 171, .03);
   color: var(--muted);
   cursor: default
 }
@@ -519,8 +520,8 @@
   max-width: none;
   max-height: none;
   border: 0;
-  background: rgba(0, 0, 0, .95);
-  color: var(--white)
+  background: rgba(244, 244, 240, .98);
+  color: var(--ink)
 }
 
 #lightbox[open] {
@@ -549,7 +550,7 @@
   position: relative;
   width: 48px;
   height: 48px;
-  border: 1px solid rgba(255, 255, 255, .25);
+  border: 1px solid var(--edge);
   border-radius: 50%;
   background: none;
   cursor: pointer
@@ -563,7 +564,7 @@
   content: '';
   position: absolute;
   inset: 17px;
-  border: solid var(--white);
+  border: solid var(--ink);
   border-width: 2px 2px 0 0;
   transform: translateX(-2px) rotate(45deg)
 }
@@ -589,7 +590,7 @@
   position: absolute;
   inset: 22px 13px;
   border: 0;
-  background: var(--white);
+  background: var(--ink);
   transform: rotate(45deg)
 }
 
@@ -753,5 +754,48 @@
   #lightbox .lb-next {
     grid-row: 2;
     grid-column: auto
+  }
+}
+
+/* The second project, below the first one's plan */
+.bench+.block-section {
+  margin-top: 64px
+}
+
+.bench.second {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  margin-top: 88px
+}
+
+.bench.second .bench-demo {
+  border-left: 0;
+  border-right: 1px solid var(--line)
+}
+
+#nav-demo {
+  display: block;
+  width: 100%;
+  height: 400px;
+  cursor: crosshair;
+  touch-action: manipulation
+}
+
+@media(max-width:1024px) {
+  .bench.second {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 56px
+  }
+
+  .bench.second .bench-text {
+    order: -1
+  }
+
+  .bench.second .bench-demo {
+    border: 0;
+    border-top: 1px solid var(--line)
+  }
+
+  #nav-demo {
+    height: 320px
   }
 }

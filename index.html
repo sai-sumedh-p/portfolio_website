@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sai Sumedh P, Robotics and Automation Engineering Student</title>
   <meta name="description"
-    content="Third-year robotics engineering student. Vision-guided Mitsubishi robot cell, crop-spraying ground vehicle, ROS 2 robot arm. Seeking a robotics or automation internship.">
+    content="Third-year robotics engineering student. Vision-guided Mitsubishi robot cell, crop-spraying ground vehicle, vision-language-action robot arm. Seeking a robotics or automation internship.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Sai Sumedh P, Robotics and Automation Engineering Student">
   <meta property="og:description" content="Vision-guided Mitsubishi robot cell, crop-spraying ground vehicle, ROS 2 robot arm.">
@@ -16,8 +16,9 @@
   <link rel="license" href="CREDITS.txt">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#F4F4F0">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="journey.css">
   <link rel="preload" href="scenes/robot.splinecode.gz" as="fetch" crossorigin="anonymous">
   <link rel="preload" href="https://cdn.jsdelivr.net/npm/@splinetool/viewer@2.0.259/build/spline-viewer.js" as="fetch" crossorigin="anonymous">
   <link rel="preload" href="https://unpkg.com/@splinetool/runtime@2.0.259/build/bevel.wasm" as="fetch" crossorigin="anonymous">
@@ -47,9 +48,6 @@
   <script src="loader.js"></script>
   <noscript><style>#loader { display: none }</style></noscript>
 
-  <!-- GLOBAL BACKGROUND -->
-  <canvas id="particles-canvas" aria-hidden="true"></canvas>
-
   <!-- NAV -->
   <nav id="main-nav" aria-label="Main">
     <a href="#hero" class="nav-logo" aria-label="Sai Sumedh P, home">SSP<span class="accent">.</span></a>
@@ -68,14 +66,13 @@
   </nav>
 
   <main id="main" tabindex="-1">
-  <!-- HERO -->
-  <section id="hero">
-    <!-- Spline 3D Robot -->
-    <div class="spline-wrapper">
+  <!-- HERO AND THE ROBOT'S WALK-THROUGH -->
+  <div class="journey" id="journey">
+  <div class="robot-track"><div class="robot-stage">
       <img class="robot-still" src="media/robot-still.webp" alt="" width="1600" height="900">
       <iframe id="hero-robot" class="scene" title="3D robot" sandbox="allow-scripts" tabindex="-1" data-scene="scenes/robot.splinecode.gz" data-style="hero"></iframe>
-    </div>
-    <div class="hero-overlay"></div>
+  </div></div>
+  <section id="hero">
     <div class="hero-content">
       <h1 id="hero-name" class="glitch" data-text="Sai Sumedh P">Sai Sumedh P</h1>
       <p id="hero-typed" class="typewriter" aria-label="Robotics Student, Innovator, Hackathon Winner"></p>
@@ -87,23 +84,48 @@
       </div>
       <p class="hero-status">Open to robotics and automation internships</p>
     </div>
-    <ul class="callouts">
-      <li class="c-see"><a href="#robot-cell"><strong>Sees</strong>A camera pipeline that finds parts and sorts them by color and shape</a></li>
-      <li class="c-grip"><a href="#robot-cell"><strong>Handles</strong>An industrial arm that palletizes, stacks and sorts</a></li>
-      <li class="c-move"><a href="#crop-vehicle"><strong>Moves</strong>A crop-spraying vehicle, built from the frame up</a></li>
-    </ul>
     <dl class="hero-stats">
       <div><dd>Top 2</dd><dt>of 1,400+ teams, NitiQuest 2026</dt></div>
       <div><dd>2nd place</dd><dt>ICSRF 2025 Hackathon</dt></div>
       <div><dd>1st prize</dd><dt>Amrita University Hackathon</dt></div>
       <div><dd>9.02 / 10</dd><dt>CGPA, B.Tech Robotics</dt></div>
     </dl>
+    <ul class="callouts">
+      <li class="c-see"><a href="#perception"><strong>Sees</strong>A camera pipeline that finds parts and sorts them by color and shape<em>Perception pipeline</em></a></li>
+      <li class="c-grip"><a href="#control"><strong>Handles</strong>An industrial arm that palletizes, stacks and sorts<em>Motion and control</em></a></li>
+      <li class="c-move"><a href="#mechanical"><strong>Moves</strong>A crop-spraying vehicle, built from the frame up<em>Mechanical design</em></a></li>
+    </ul>
+    <div class="reg-marks" aria-hidden="true"></div>
   </section>
+
+  <section class="beat right">
+    <div class="beat-pin"><div class="beat-text">
+      <h2>Machines that <span>see</span></h2>
+      <p>My camera pipeline finds parts on the table and sorts them by color and shape.</p>
+      <ul class="tags"><li>Python</li><li>OpenCV</li></ul>
+      <a href="#perception" class="magnetic-btn small">See the perception pipeline</a>
+    </div></div>
+  </section>
+  <section class="beat left">
+    <div class="beat-pin"><div class="beat-text">
+      <h2>Machines that <span>handle</span></h2>
+      <p>I programmed a 6-axis Mitsubishi arm to palletize, stack and sort, from simulation to the real robot.</p>
+      <ul class="tags"><li>Mitsubishi RV-8CRL</li><li>MELFA-BASIC</li></ul>
+      <a href="#control" class="magnetic-btn small">See the motion and control</a>
+    </div></div>
+  </section>
+  <section class="beat right">
+    <div class="beat-pin"><div class="beat-text">
+      <h2>Machines that <span>move</span></h2>
+      <p>I built a crop-spraying vehicle from the frame up, with a sprayer I designed and 3D printed.</p>
+      <ul class="tags"><li>Fusion 360</li><li>SLA 3D printing</li></ul>
+      <a href="#mechanical" class="magnetic-btn small">See the mechanical design</a>
+    </div></div>
+  </section>
+  </div>
 
   <!-- ABOUT -->
   <section id="about" class="section">
-    <div class="ambient-glow ambient-glow-1"></div>
-    <div class="section-grid"></div>
     <div class="section-header reveal-up">
       <span class="section-tag">01 — About</span>
       <h2>Who I Am</h2>
@@ -134,7 +156,12 @@
         </p>
         <dl class="facts" data-stagger>
           <div><dt>Studying</dt><dd>B.Tech in Automation and Robotics, 2024&ndash;2028, on a merit scholarship</dd></div>
-          <div><dt>Building now</dt><dd><a href="ongoing.html" class="project-link">A vision-guided SO-ARM101 arm with ROS 2</a></dd></div>
+          <div><dt>Building now</dt><dd>
+            <ul>
+              <li><a href="ongoing.html#so101" class="project-link">A vision-language-action robot arm</a>, SO-ARM101</li>
+              <li><a href="ongoing.html#turtlebot" class="project-link">A robot that learns to avoid moving obstacles</a>, TurtleBot3</li>
+            </ul>
+          </dd></div>
           <div><dt>Leadership</dt><dd>
             <ul>
               <li><strong>Sports Vice Captain</strong>, Amrita Vishwa Vidyapeetham</li>
@@ -150,8 +177,6 @@
 
   <!-- PROJECTS -->
   <section id="projects" class="section">
-    <div class="ambient-glow ambient-glow-2"></div>
-    <div class="section-grid"></div>
     <div class="section-header reveal-up">
       <span class="section-tag">02 — Projects</span>
       <h2>What I've Built</h2>
@@ -182,14 +207,15 @@
         </div>
         <dl class="case-notes">
           <div><dt>Goal</dt><dd>Get a 6-axis industrial robot to palletize, stack and sort parts by sight.</dd></div>
-          <div><dt>What I did</dt><dd>Programmed the robot from offline simulation to real hardware, and configured its virtual safety fences. Built the camera pipeline that locates parts and directs the gripper to sort them by color and shape.</dd></div>
+          <div id="perception"><dt>Perception</dt><dd>Built the camera pipeline that locates parts and directs the gripper to sort them by color and shape, in Python and OpenCV.</dd></div>
+          <div id="control"><dt>Motion and control</dt><dd>Programmed the robot from offline simulation to real hardware, and configured its virtual safety fences.</dd></div>
           <div><dt>Result</dt><dd><strong>Palletizing is 15% faster</strong>, using path blending and joint-space motion. The tool center point is calibrated to a <strong>0.207 mm</strong> residual error.<span class="cycle" role="img" aria-label="Cycle time fell from 11.0 to 9.3 seconds"><span><i style="width:100%"></i>11.0 s before</span><span class="after"><i style="width:84.5%"></i>9.3 s after</span></span></dd></div>
         </dl>
       </article>
       <article class="case glass reveal-up" id="crop-vehicle" data-category="robotics">
         <div class="case-main">
           <div class="case-media">
-            <svg class="art" viewBox="0 0 480 270" role="img" aria-label="Side view of the crop-spraying vehicle: a box frame on wheels, with two masts carrying spray arms" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M40 233V216M40 224C31 222 29 214 29 210C37 211 40 217 40 224C40 217 43 211 51 210C51 214 49 222 40 224" stroke="#40406a" stroke-width="2"/><path d="M75 233V216M75 224C66 222 64 214 64 210C72 211 75 217 75 224C75 217 78 211 86 210C86 214 84 222 75 224" stroke="#40406a" stroke-width="2"/><path d="M110 233V216M110 224C101 222 99 214 99 210C107 211 110 217 110 224C110 217 113 211 121 210C121 214 119 222 110 224" stroke="#40406a" stroke-width="2"/><path d="M370 233V216M370 224C361 222 359 214 359 210C367 211 370 217 370 224C370 217 373 211 381 210C381 214 379 222 370 224" stroke="#40406a" stroke-width="2"/><path d="M405 233V216M405 224C396 222 394 214 394 210C402 211 405 217 405 224C405 217 408 211 416 210C416 214 414 222 405 224" stroke="#40406a" stroke-width="2"/><path d="M440 233V216M440 224C431 222 429 214 429 210C437 211 440 217 440 224C440 217 443 211 451 210C451 214 449 222 440 224" stroke="#40406a" stroke-width="2"/><path class="ground" d="M0 234H480" stroke="#40406a" stroke-width="2" stroke-dasharray="26 12"/><path class="spray" d="M82 74L52 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M82 74L72 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M82 74L92 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M82 74L112 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L368 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L388 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L408 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L428 200" stroke="#e2e8f0" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><g stroke="#818cf8" stroke-width="3"><path d="M172 122H308V196H172ZM172 158H308"/><path d="M205 122V56M275 122V56"/><path d="M205 62H82V70M275 62H398V70" stroke-width="4"/></g><rect x="196" y="164" width="52" height="24" rx="3" fill="#12121f" stroke="#e2e8f0" stroke-width="2"/><path d="M205 122C216 104 262 104 275 122" stroke="#e2e8f0" stroke-width="2"/><g fill="#818cf8"><rect x="198" y="48" width="14" height="16" rx="3"/><rect x="268" y="48" width="14" height="16" rx="3"/></g><g transform="translate(180 208)"><circle r="25" stroke="#818cf8" stroke-width="3" fill="#12121f"/><g class="spin"><path d="M-17 0H17M0 -17V17" stroke="#40406a" stroke-width="3"/></g><circle r="5" fill="#818cf8"/></g><g transform="translate(300 208)"><circle r="25" stroke="#818cf8" stroke-width="3" fill="#12121f"/><g class="spin"><path d="M-17 0H17M0 -17V17" stroke="#40406a" stroke-width="3"/></g><circle r="5" fill="#818cf8"/></g></svg>
+            <svg class="art" viewBox="0 0 480 270" role="img" aria-label="Side view of the crop-spraying vehicle: a box frame on wheels, with two masts carrying spray arms" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M40 233V216M40 224C31 222 29 214 29 210C37 211 40 217 40 224C40 217 43 211 51 210C51 214 49 222 40 224" stroke="#A4A8AF" stroke-width="2"/><path d="M75 233V216M75 224C66 222 64 214 64 210C72 211 75 217 75 224C75 217 78 211 86 210C86 214 84 222 75 224" stroke="#A4A8AF" stroke-width="2"/><path d="M110 233V216M110 224C101 222 99 214 99 210C107 211 110 217 110 224C110 217 113 211 121 210C121 214 119 222 110 224" stroke="#A4A8AF" stroke-width="2"/><path d="M370 233V216M370 224C361 222 359 214 359 210C367 211 370 217 370 224C370 217 373 211 381 210C381 214 379 222 370 224" stroke="#A4A8AF" stroke-width="2"/><path d="M405 233V216M405 224C396 222 394 214 394 210C402 211 405 217 405 224C405 217 408 211 416 210C416 214 414 222 405 224" stroke="#A4A8AF" stroke-width="2"/><path d="M440 233V216M440 224C431 222 429 214 429 210C437 211 440 217 440 224C440 217 443 211 451 210C451 214 449 222 440 224" stroke="#A4A8AF" stroke-width="2"/><path class="ground" d="M0 234H480" stroke="#A4A8AF" stroke-width="2" stroke-dasharray="26 12"/><path class="spray" d="M82 74L52 200" stroke="#111111" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M82 74L72 200" stroke="#111111" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M82 74L92 200" stroke="#111111" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M82 74L112 200" stroke="#111111" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L368 200" stroke="#111111" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L388 200" stroke="#111111" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L408 200" stroke="#111111" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><path class="spray" d="M398 74L428 200" stroke="#111111" stroke-width="2" stroke-dasharray="3 13" opacity=".8"/><g stroke="#0047AB" stroke-width="3"><path d="M172 122H308V196H172ZM172 158H308"/><path d="M205 122V56M275 122V56"/><path d="M205 62H82V70M275 62H398V70" stroke-width="4"/></g><rect x="196" y="164" width="52" height="24" rx="3" fill="#FFFFFF" stroke="#111111" stroke-width="2"/><path d="M205 122C216 104 262 104 275 122" stroke="#111111" stroke-width="2"/><g fill="#0047AB"><rect x="198" y="48" width="14" height="16" rx="3"/><rect x="268" y="48" width="14" height="16" rx="3"/></g><g transform="translate(180 208)"><circle r="25" stroke="#0047AB" stroke-width="3" fill="#FFFFFF"/><g class="spin"><path d="M-17 0H17M0 -17V17" stroke="#A4A8AF" stroke-width="3"/></g><circle r="5" fill="#0047AB"/></g><g transform="translate(300 208)"><circle r="25" stroke="#0047AB" stroke-width="3" fill="#FFFFFF"/><g class="spin"><path d="M-17 0H17M0 -17V17" stroke="#A4A8AF" stroke-width="3"/></g><circle r="5" fill="#0047AB"/></g></svg>
             <button class="media-toggle" type="button" aria-label="Pause animation"></button>
           </div>
           <p class="caption">Drawing of the vehicle with its two spray arms</p>
@@ -199,14 +225,15 @@
         </div>
         <dl class="case-notes">
           <div><dt>Goal</dt><dd>Build a ground vehicle that can drive through a field and spray crops.</dd></div>
-          <div><dt>What I did</dt><dd>Integrated drive, power, sensing and spraying on one frame. Designed the centrifugal spraying mechanism from scratch, and compared four motor drivers before choosing one.</dd></div>
+          <div id="mechanical"><dt>Mechanical</dt><dd>Designed the centrifugal spraying mechanism from scratch, and fitted drive, power, sensing and spraying on one frame.</dd></div>
+          <div><dt>Motors and drivers</dt><dd>Compared four motor drivers before choosing one.</dd></div>
           <div><dt>Result</dt><dd><strong>A working vehicle</strong>, with the sprayer running after only <strong>two print iterations</strong>.</dd></div>
         </dl>
       </article>
     </div>
     <div class="card-grid">
       <article class="project-card glass reveal-left" id="manipulator" data-category="robotics">
-        <div class="card-media"><svg class="art" viewBox="0 0 480 270" role="img" aria-label="Two-link arm following a circular path" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M375 215A225 225 0 0 0 90 2" stroke="#40406a" stroke-dasharray="3 7"/><path d="M60 215H420" stroke="#40406a"/><g stroke="#40406a" stroke-width="5"><path d="M150 215L154 95L259 105"/></g><circle cx="300" cy="125" r="46" stroke="#f1ece1" stroke-width="2" stroke-dasharray="6 6"/><path d="M150 215L230 125L329 161" stroke="#818cf8" stroke-width="9"/><g fill="#000" stroke="#818cf8" stroke-width="3"><circle cx="150" cy="215" r="10"/><circle cx="230" cy="125" r="8"/></g><circle cx="329" cy="161" r="6" fill="#f1ece1"/></svg></div>
+        <div class="card-media"><svg class="art" viewBox="0 0 480 270" role="img" aria-label="Two-link arm following a circular path" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M375 215A225 225 0 0 0 90 2" stroke="#A4A8AF" stroke-dasharray="3 7"/><path d="M60 215H420" stroke="#A4A8AF"/><g stroke="#A4A8AF" stroke-width="5"><path d="M150 215L154 95L259 105"/></g><circle cx="300" cy="125" r="46" stroke="#111111" stroke-width="2" stroke-dasharray="6 6"/><path d="M150 215L230 125L329 161" stroke="#0047AB" stroke-width="9"/><g fill="#000" stroke="#0047AB" stroke-width="3"><circle cx="150" cy="215" r="10"/><circle cx="230" cy="125" r="8"/></g><circle cx="329" cy="161" r="6" fill="#111111"/></svg></div>
         <div class="card-body">
           <span class="project-meta">Sep 2026</span>
           <h3>Robot Manipulator Modeling and Control</h3>
@@ -216,7 +243,7 @@
         </div>
       </article>
       <article class="project-card glass reveal-right" id="stock" data-category="ai">
-        <div class="card-media"><svg class="art" viewBox="0 0 480 270" role="img" aria-label="Drawing of a price chart with candles and a moving average" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M48 60V212H432" stroke="#40406a" stroke-width="2"/><path d="M48 98H432M48 136H432M48 174H432" stroke="#40406a" opacity=".4"/><path d="M75 127V161" stroke="#818cf8" stroke-width="2"/><rect x="68" y="138" width="14" height="12" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M102 127V157" stroke="#40406a" stroke-width="2"/><rect x="95" y="138" width="14" height="8" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M129 117V157" stroke="#818cf8" stroke-width="2"/><rect x="122" y="128" width="14" height="18" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M156 117V145" stroke="#40406a" stroke-width="2"/><rect x="149" y="128" width="14" height="6" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M183 107V145" stroke="#818cf8" stroke-width="2"/><rect x="176" y="118" width="14" height="16" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M210 107V135" stroke="#40406a" stroke-width="2"/><rect x="203" y="118" width="14" height="6" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M237 93V135" stroke="#818cf8" stroke-width="2"/><rect x="230" y="104" width="14" height="20" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M264 93V123" stroke="#40406a" stroke-width="2"/><rect x="257" y="104" width="14" height="8" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M291 85V123" stroke="#818cf8" stroke-width="2"/><rect x="284" y="96" width="14" height="16" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M318 85V113" stroke="#40406a" stroke-width="2"/><rect x="311" y="96" width="14" height="6" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M345 73V113" stroke="#818cf8" stroke-width="2"/><rect x="338" y="84" width="14" height="18" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path d="M372 73V103" stroke="#40406a" stroke-width="2"/><rect x="365" y="84" width="14" height="8" rx="1.5" fill="#12121f" stroke="#40406a" stroke-width="2"/><path d="M399 65V103" stroke="#818cf8" stroke-width="2"/><rect x="392" y="76" width="14" height="16" rx="1.5" fill="#818cf8" stroke="#818cf8" stroke-width="2"/><path class="trace" pathLength="1" d="M75 166L102 167L129 162L156 158L183 154L210 148L237 142L264 136L291 131L318 126L345 120L372 116L399 110" stroke="#e2e8f0" stroke-width="2.5"/></svg></div>
+        <div class="card-media"><svg class="art" viewBox="0 0 480 270" role="img" aria-label="Drawing of a price chart with candles and a moving average" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M48 60V212H432" stroke="#A4A8AF" stroke-width="2"/><path d="M48 98H432M48 136H432M48 174H432" stroke="#A4A8AF" opacity=".4"/><path d="M75 127V161" stroke="#0047AB" stroke-width="2"/><rect x="68" y="138" width="14" height="12" rx="1.5" fill="#0047AB" stroke="#0047AB" stroke-width="2"/><path d="M102 127V157" stroke="#A4A8AF" stroke-width="2"/><rect x="95" y="138" width="14" height="8" rx="1.5" fill="#FFFFFF" stroke="#A4A8AF" stroke-width="2"/><path d="M129 117V157" stroke="#0047AB" stroke-width="2"/><rect x="122" y="128" width="14" height="18" rx="1.5" fill="#0047AB" stroke="#0047AB" stroke-width="2"/><path d="M156 117V145" stroke="#A4A8AF" stroke-width="2"/><rect x="149" y="128" width="14" height="6" rx="1.5" fill="#FFFFFF" stroke="#A4A8AF" stroke-width="2"/><path d="M183 107V145" stroke="#0047AB" stroke-width="2"/><rect x="176" y="118" width="14" height="16" rx="1.5" fill="#0047AB" stroke="#0047AB" stroke-width="2"/><path d="M210 107V135" stroke="#A4A8AF" stroke-width="2"/><rect x="203" y="118" width="14" height="6" rx="1.5" fill="#FFFFFF" stroke="#A4A8AF" stroke-width="2"/><path d="M237 93V135" stroke="#0047AB" stroke-width="2"/><rect x="230" y="104" width="14" height="20" rx="1.5" fill="#0047AB" stroke="#0047AB" stroke-width="2"/><path d="M264 93V123" stroke="#A4A8AF" stroke-width="2"/><rect x="257" y="104" width="14" height="8" rx="1.5" fill="#FFFFFF" stroke="#A4A8AF" stroke-width="2"/><path d="M291 85V123" stroke="#0047AB" stroke-width="2"/><rect x="284" y="96" width="14" height="16" rx="1.5" fill="#0047AB" stroke="#0047AB" stroke-width="2"/><path d="M318 85V113" stroke="#A4A8AF" stroke-width="2"/><rect x="311" y="96" width="14" height="6" rx="1.5" fill="#FFFFFF" stroke="#A4A8AF" stroke-width="2"/><path d="M345 73V113" stroke="#0047AB" stroke-width="2"/><rect x="338" y="84" width="14" height="18" rx="1.5" fill="#0047AB" stroke="#0047AB" stroke-width="2"/><path d="M372 73V103" stroke="#A4A8AF" stroke-width="2"/><rect x="365" y="84" width="14" height="8" rx="1.5" fill="#FFFFFF" stroke="#A4A8AF" stroke-width="2"/><path d="M399 65V103" stroke="#0047AB" stroke-width="2"/><rect x="392" y="76" width="14" height="16" rx="1.5" fill="#0047AB" stroke="#0047AB" stroke-width="2"/><path class="trace" pathLength="1" d="M75 166L102 167L129 162L156 158L183 154L210 148L237 142L264 136L291 131L318 126L345 120L372 116L399 110" stroke="#111111" stroke-width="2.5"/></svg></div>
         <div class="card-body">
           <span class="project-meta">Oct 2026, team of 5</span>
           <h3>Stock Market Analysis Platform</h3>
@@ -226,7 +253,7 @@
         </div>
       </article>
       <article class="project-card glass reveal-left" id="leaf" data-category="ai">
-        <div class="card-media"><svg class="art" viewBox="0 0 480 270" role="img" aria-label="Plant leaf with diseased spots marked by detection boxes" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M95 205C110 90 230 35 390 60C385 185 265 250 95 205Z" stroke="#818cf8" stroke-width="2.5" fill="#12121f"/><path d="M70 225C160 170 270 120 390 60M175 172L170 105M235 140L240 68M300 106L318 52M200 160L275 205M265 125L345 155" stroke="#40406a" stroke-width="2"/><g fill="#818cf8"><circle cx="205" cy="118" r="9"/><circle cx="222" cy="130" r="5"/><circle cx="300" cy="160" r="11"/><circle cx="318" cy="146" r="5"/></g><g stroke="#f1ece1" stroke-width="2"><path d="M185 112V98H199M227 98H241V112M241 134V148H227M199 148H185V134"/><path d="M276 148V134H290M320 134H334V148M334 168V182H320M290 182H276V168"/></g></svg></div>
+        <div class="card-media"><svg class="art" viewBox="0 0 480 270" role="img" aria-label="Plant leaf with diseased spots marked by detection boxes" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M95 205C110 90 230 35 390 60C385 185 265 250 95 205Z" stroke="#0047AB" stroke-width="2.5" fill="#FFFFFF"/><path d="M70 225C160 170 270 120 390 60M175 172L170 105M235 140L240 68M300 106L318 52M200 160L275 205M265 125L345 155" stroke="#A4A8AF" stroke-width="2"/><g fill="#0047AB"><circle cx="205" cy="118" r="9"/><circle cx="222" cy="130" r="5"/><circle cx="300" cy="160" r="11"/><circle cx="318" cy="146" r="5"/></g><g stroke="#111111" stroke-width="2"><path d="M185 112V98H199M227 98H241V112M241 134V148H227M199 148H185V134"/><path d="M276 148V134H290M320 134H334V148M334 168V182H320M290 182H276V168"/></g></svg></div>
         <div class="card-body">
           <span class="project-meta">Aug 2025</span>
           <h3>Crop Leaf Disease Detection</h3>
@@ -235,7 +262,7 @@
         </div>
       </article>
       <article class="project-card glass reveal-right" id="engine" data-category="cad">
-        <div class="card-media"><svg class="art" viewBox="0 0 480 270" role="img" aria-label="Section through a four-cylinder engine: pistons, connecting rods and crank" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M50 205H430" stroke="#818cf8" stroke-width="3"/><path d="M72 40V150M138 40V150M72 40H138" stroke="#40406a" stroke-width="2.5"/><rect x="77" y="84" width="56" height="34" rx="3" stroke="#818cf8" stroke-width="2.5" fill="#12121f"/><path d="M77 94H133" stroke="#818cf8"/><path d="M105 106L115 183" stroke="#f1ece1" stroke-width="5"/><circle cx="105" cy="205" r="32" stroke="#40406a" stroke-width="2"/><circle cx="115" cy="183" r="6" fill="#818cf8"/><path d="M162 40V150M228 40V150M162 40H228" stroke="#40406a" stroke-width="2.5"/><rect x="167" y="127" width="56" height="34" rx="3" stroke="#818cf8" stroke-width="2.5" fill="#12121f"/><path d="M167 137H223" stroke="#818cf8"/><path d="M195 149L185 227" stroke="#f1ece1" stroke-width="5"/><circle cx="195" cy="205" r="32" stroke="#40406a" stroke-width="2"/><circle cx="185" cy="227" r="6" fill="#818cf8"/><path d="M252 40V150M318 40V150M252 40H318" stroke="#40406a" stroke-width="2.5"/><rect x="257" y="127" width="56" height="34" rx="3" stroke="#818cf8" stroke-width="2.5" fill="#12121f"/><path d="M257 137H313" stroke="#818cf8"/><path d="M285 149L275 227" stroke="#f1ece1" stroke-width="5"/><circle cx="285" cy="205" r="32" stroke="#40406a" stroke-width="2"/><circle cx="275" cy="227" r="6" fill="#818cf8"/><path d="M342 40V150M408 40V150M342 40H408" stroke="#40406a" stroke-width="2.5"/><rect x="347" y="84" width="56" height="34" rx="3" stroke="#818cf8" stroke-width="2.5" fill="#12121f"/><path d="M347 94H403" stroke="#818cf8"/><path d="M375 106L385 183" stroke="#f1ece1" stroke-width="5"/><circle cx="375" cy="205" r="32" stroke="#40406a" stroke-width="2"/><circle cx="385" cy="183" r="6" fill="#818cf8"/></svg></div>
+        <div class="card-media"><svg class="art" viewBox="0 0 480 270" role="img" aria-label="Section through a four-cylinder engine: pistons, connecting rods and crank" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M50 205H430" stroke="#0047AB" stroke-width="3"/><path d="M72 40V150M138 40V150M72 40H138" stroke="#A4A8AF" stroke-width="2.5"/><rect x="77" y="84" width="56" height="34" rx="3" stroke="#0047AB" stroke-width="2.5" fill="#FFFFFF"/><path d="M77 94H133" stroke="#0047AB"/><path d="M105 106L115 183" stroke="#111111" stroke-width="5"/><circle cx="105" cy="205" r="32" stroke="#A4A8AF" stroke-width="2"/><circle cx="115" cy="183" r="6" fill="#0047AB"/><path d="M162 40V150M228 40V150M162 40H228" stroke="#A4A8AF" stroke-width="2.5"/><rect x="167" y="127" width="56" height="34" rx="3" stroke="#0047AB" stroke-width="2.5" fill="#FFFFFF"/><path d="M167 137H223" stroke="#0047AB"/><path d="M195 149L185 227" stroke="#111111" stroke-width="5"/><circle cx="195" cy="205" r="32" stroke="#A4A8AF" stroke-width="2"/><circle cx="185" cy="227" r="6" fill="#0047AB"/><path d="M252 40V150M318 40V150M252 40H318" stroke="#A4A8AF" stroke-width="2.5"/><rect x="257" y="127" width="56" height="34" rx="3" stroke="#0047AB" stroke-width="2.5" fill="#FFFFFF"/><path d="M257 137H313" stroke="#0047AB"/><path d="M285 149L275 227" stroke="#111111" stroke-width="5"/><circle cx="285" cy="205" r="32" stroke="#A4A8AF" stroke-width="2"/><circle cx="275" cy="227" r="6" fill="#0047AB"/><path d="M342 40V150M408 40V150M342 40H408" stroke="#A4A8AF" stroke-width="2.5"/><rect x="347" y="84" width="56" height="34" rx="3" stroke="#0047AB" stroke-width="2.5" fill="#FFFFFF"/><path d="M347 94H403" stroke="#0047AB"/><path d="M375 106L385 183" stroke="#111111" stroke-width="5"/><circle cx="375" cy="205" r="32" stroke="#A4A8AF" stroke-width="2"/><circle cx="385" cy="183" r="6" fill="#0047AB"/></svg></div>
         <div class="card-body">
           <span class="project-meta">Aug 2024</span>
           <h3>Diesel Engine Reverse Engineering</h3>
@@ -246,16 +273,16 @@
     </div>
     <div class="doors" data-stagger>
       <a href="ongoing.html" class="door glass">
-        <svg viewBox="0 0 160 110" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 98H148" stroke="#40406a" stroke-width="2"/><g stroke="#818cf8" stroke-width="7"><path d="M58 88L44 40L100 24"/></g><path d="M100 24V44M91 56V46H109V56" stroke="#e2e8f0" stroke-width="2.5"/><rect x="92" y="60" width="16" height="16" rx="2" fill="#818cf8"/><g fill="#050508" stroke="#818cf8" stroke-width="2.5"><circle cx="58" cy="88" r="7"/><circle cx="44" cy="40" r="6"/><circle cx="100" cy="24" r="5"/></g></svg>
+        <svg viewBox="0 0 160 110" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M12 98H148" stroke="#A4A8AF" stroke-width="2"/><g stroke="#0047AB" stroke-width="7"><path d="M58 88L44 40L100 24"/></g><path d="M100 24V44M91 56V46H109V56" stroke="#111111" stroke-width="2.5"/><rect x="92" y="60" width="16" height="16" rx="2" fill="#0047AB"/><g fill="#F4F4F0" stroke="#0047AB" stroke-width="2.5"><circle cx="58" cy="88" r="7"/><circle cx="44" cy="40" r="6"/><circle cx="100" cy="24" r="5"/></g></svg>
         <span class="door-text">
           <span class="project-meta">In progress</span>
           <strong>Ongoing Projects</strong>
-          <span>A vision-guided SO-ARM101 arm on ROS 2. Try a simple version yourself.</span>
+          <span>A vision-language-action robot arm, and a TurtleBot3 that learns to avoid moving obstacles.</span>
         </span>
         <span class="door-arrow" aria-hidden="true"></span>
       </a>
       <a href="coursework.html" class="door glass">
-        <svg viewBox="0 0 160 110" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10V98H150" stroke="#40406a" stroke-width="2"/><path d="M14 38H150" stroke="#40406a" stroke-width="2" stroke-dasharray="4 6"/><path d="M14 98C34 98 38 14 58 14S80 56 94 50S112 32 124 37H150" stroke="#818cf8" stroke-width="4"/></svg>
+        <svg viewBox="0 0 160 110" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 10V98H150" stroke="#A4A8AF" stroke-width="2"/><path d="M14 38H150" stroke="#A4A8AF" stroke-width="2" stroke-dasharray="4 6"/><path d="M14 98C34 98 38 14 58 14S80 56 94 50S112 32 124 37H150" stroke="#0047AB" stroke-width="4"/></svg>
         <span class="door-text">
           <span class="project-meta">5 projects and lab work</span>
           <strong>Coursework &amp; Labs</strong>
@@ -268,8 +295,6 @@
 
   <!-- SKILLS -->
   <section id="skills" class="section">
-    <div class="ambient-glow ambient-glow-3"></div>
-    <div class="section-grid"></div>
     <div class="section-header reveal-up">
       <span class="section-tag">03 — Skills</span>
       <h2>What I Know</h2>
@@ -337,8 +362,6 @@
 
   <!-- EXPERIENCE -->
   <section id="experience" class="section">
-    <div class="ambient-glow ambient-glow-4"></div>
-    <div class="section-grid"></div>
     <div class="section-header reveal-up">
       <span class="section-tag">04 — Experience</span>
       <h2>Where I've Been</h2>
@@ -507,6 +530,7 @@
 
 
   <script src="main.js"></script>
+  <script src="journey.js"></script>
 </body>
 
 </html>
