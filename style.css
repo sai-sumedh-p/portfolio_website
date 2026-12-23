@@ -113,6 +113,158 @@ ul {
   transition: transform .5s ease-out
 }
 
+/* Robot arm. Everything is placed from the shoulder joint at the centre of the cell. */
+#robot-cell {
+  position: relative;
+  width: 340px;
+  height: 262px;
+  opacity: 0;
+  transition: opacity .3s
+}
+
+#robot-cell.on {
+  opacity: 1
+}
+
+#robot-cell>* {
+  position: absolute;
+  left: 170px;
+  top: 208px
+}
+
+.arm-upper,
+.arm-fore,
+.arm-tool {
+  width: 0;
+  height: 0;
+  will-change: transform
+}
+
+.arm-fore,
+.arm-tool {
+  position: absolute;
+  left: 0
+}
+
+.arm-fore {
+  top: -104px
+}
+
+.arm-tool {
+  top: -92px
+}
+
+/* links */
+.arm-upper::before,
+.arm-fore::before,
+.arm-tool::before {
+  content: '';
+  position: absolute;
+  bottom: -11px;
+  left: -11px;
+  width: 22px;
+  height: 126px;
+  background: var(--raised);
+  border: 1.5px solid var(--gold);
+  border-radius: 11px
+}
+
+.arm-fore::before {
+  left: -8px;
+  bottom: -8px;
+  width: 16px;
+  height: 108px;
+  border-radius: 8px
+}
+
+.arm-tool::before {
+  left: -14px;
+  bottom: 16px;
+  width: 28px;
+  height: 26px;
+  background: none;
+  border-width: 2px 2px 0;
+  border-radius: 3px 3px 0 0;
+  transform: scaleY(-1)
+}
+
+/* joints */
+.arm-upper::after,
+.arm-fore::after,
+.arm-tool::after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--gold)
+}
+
+.arm-tool::after {
+  left: -2px;
+  top: -18px;
+  width: 4px;
+  height: 18px;
+  border-radius: 0
+}
+
+.arm-base {
+  width: 52px;
+  height: 52px;
+  margin-left: -26px;
+  background: #1f3357;
+  clip-path: polygon(22% 0, 78% 0, 100% 100%, 0 100%)
+}
+
+.cell-floor {
+  width: 340px;
+  height: 1px;
+  margin: 52px 0 0 -170px;
+  background: linear-gradient(90deg, transparent, var(--gold) 15%, var(--gold) 85%, transparent)
+}
+
+.block {
+  width: 24px;
+  height: 24px;
+  margin: 28px 0 0 -12px;
+  background: var(--gold);
+  border-radius: 2px
+}
+
+.placed,
+.carried {
+  opacity: 0
+}
+
+.feed {
+  transform: translateX(-112px)
+}
+
+.p1 {
+  transform: translateX(84px)
+}
+
+.p2 {
+  transform: translateX(112px)
+}
+
+.p3 {
+  transform: translate(84px, -25px)
+}
+
+.p4 {
+  transform: translate(112px, -25px)
+}
+
+.carried {
+  position: absolute;
+  left: 0;
+  top: -64px;
+  margin: 0 0 0 -12px
+}
+
 #loader-text {
   min-height: 1.7em;
   color: var(--muted)
