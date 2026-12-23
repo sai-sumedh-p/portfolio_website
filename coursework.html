@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coursework and Labs — Sai Sumedh P</title>
+  <meta name="description" content="End-semester projects and lab work by Sai Sumedh P.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <canvas id="particles-canvas"></canvas>
+
+  <nav id="main-nav">
+    <a href="index.html" class="nav-logo">SSP<span class="accent">.</span></a>
+    <button id="nav-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul id="nav-links">
+      <li><a href="index.html#projects">Projects</a></li>
+      <li><a href="ongoing.html">Ongoing</a></li>
+      <li><a href="coursework.html">Coursework</a></li>
+      <li><a href="index.html#contact" class="nav-cta">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main class="section page">
+    <div class="ambient-glow ambient-glow-1"></div>
+    <div class="section-grid"></div>
+    <a href="index.html#projects" class="back-link">← Back to projects</a>
+    <div class="section-header">
+      <span class="section-tag">Coursework</span>
+      <h1>Coursework &amp; Labs</h1>
+      <p class="page-intro">End-semester projects and lab work from my B.Tech in Automation and Robotics Engineering.</p>
+    </div>
+    <h2 class="page-heading">End-semester projects</h2>
+    <div class="bento-grid">
+      <div class="project-card text-only reveal-scale">
+        <div class="project-info">
+          <span class="project-meta">Data Science</span>
+          <h3>Stock Market Analysis Platform</h3>
+          <p>A team of five compared ML models on a large dataset and deployed the final one as a self-updating website.</p>
+          <div class="project-tags"><span>Python</span><span>Pandas</span><span>scikit-learn</span></div>
+          <div class="project-links"><a href="https://sai-sumedh-p.github.io/data-science-end-sem-project/" target="_blank" rel="noopener noreferrer" class="project-link">Live site ↗</a><a href="https://github.com/sai-sumedh-p/data-science-end-sem-project" target="_blank" rel="noopener noreferrer" class="project-link">GitHub ↗</a></div>
+        </div>
+      </div>
+      <div class="project-card text-only reveal-scale">
+        <div class="project-info">
+          <span class="project-meta">Additive Manufacturing</span>
+          <h3>Centrifugal Spraying System</h3>
+          <p>Designed the crop-spraying vehicle&#x27;s spraying mechanism from scratch and 3D printed a working prototype.</p>
+          <div class="project-tags"><span>Fusion 360</span><span>3D Printing</span></div>
+        </div>
+      </div>
+      <div class="project-card text-only reveal-scale">
+        <div class="project-info">
+          <span class="project-meta">Control Systems</span>
+          <h3>Line-Following Robot</h3>
+          <p>Built a line follower with closed-loop PID control on Arduino and tuned its gains to reduce tracking error.</p>
+          <div class="project-tags"><span>Arduino</span><span>PID</span><span>Sensors</span></div>
+        </div>
+      </div>
+      <div class="project-card text-only reveal-scale">
+        <div class="project-info">
+          <span class="project-meta">Python</span>
+          <h3>Crop Leaf Disease Detection</h3>
+          <p>A web tool that classifies leaf disease from plant images and recommends treatment.</p>
+          <div class="project-tags"><span>Python</span><span>OpenCV</span></div>
+        </div>
+      </div>
+      <div class="project-card text-only reveal-scale">
+        <div class="project-info">
+          <span class="project-meta">Computer Aided Drafting</span>
+          <h3>Diesel Engine Reverse Engineering</h3>
+          <p>Measured a real Tata 207 piston–crank assembly and rebuilt it as an animated CAD model.</p>
+          <div class="project-tags"><span>AutoCAD</span><span>Fusion 360</span></div>
+        </div>
+      </div>
+    </div>
+    <h2 class="page-heading">Labs</h2>
+    <div class="bento-grid">
+      <div class="project-card text-only large reveal-scale">
+        <div class="project-info">
+          <span class="project-meta">Robotics lab</span>
+          <h3>Robot Kinematics</h3>
+          <ul class="project-points">
+            <li>Work envelope of a 2-link arm</li>
+            <li>Inverse kinematics of a 2-link arm</li>
+            <li>Forward kinematics of a 3-link arm</li>
+            <li>A 3-link arm following a line and a circle</li>
+          </ul>
+          <div class="project-tags"><span>MATLAB</span><span>Robotics System Toolbox</span></div>
+          <div class="project-links"><a href="https://github.com/sai-sumedh-p/embedded/tree/main/robotics" target="_blank" rel="noopener noreferrer" class="project-link">Code ↗</a></div>
+        </div>
+      </div>
+      <div class="project-card text-only large reveal-scale">
+        <div class="project-info">
+          <span class="project-meta">Robotics lab</span>
+          <h3>Robot Dynamics and Control</h3>
+          <ul class="project-points">
+            <li>Polynomial and trapezoidal trajectories</li>
+            <li>Robot dynamics with Robotics System Toolbox</li>
+            <li>Open-loop, PID and computed-torque control</li>
+          </ul>
+          <div class="project-tags"><span>MATLAB</span><span>Simulink</span></div>
+          <div class="project-links"><a href="https://github.com/sai-sumedh-p/embedded/tree/main/robotics" target="_blank" rel="noopener noreferrer" class="project-link">Code ↗</a></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="footer">
+    <p>© 2026 Sai Sumedh P. Innovating at the intersection of Robotics and Sustainability.</p>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ongoing Projects — Sai Sumedh P</title>
+  <meta name="description" content="Projects Sai Sumedh P is building right now.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <canvas id="particles-canvas"></canvas>
+
+  <nav id="main-nav">
+    <a href="index.html" class="nav-logo">SSP<span class="accent">.</span></a>
+    <button id="nav-toggle" aria-label="Toggle menu">
+      <span></span><span></span><span></span>
+    </button>
+    <ul id="nav-links">
+      <li><a href="index.html#projects">Projects</a></li>
+      <li><a href="ongoing.html">Ongoing</a></li>
+      <li><a href="coursework.html">Coursework</a></li>
+      <li><a href="index.html#contact" class="nav-cta">Contact</a></li>
+    </ul>
+  </nav>
+
+  <main class="section page">
+    <div class="ambient-glow ambient-glow-1"></div>
+    <div class="section-grid"></div>
+    <a href="index.html#projects" class="back-link">← Back to projects</a>
+    <div class="section-header">
+      <span class="section-tag">In progress</span>
+      <h1>Ongoing Projects</h1>
+      <p class="page-intro">What I'm building right now. These are unfinished, and I update them as they move forward.</p>
+    </div>
+    <div class="bento-grid">
+      <div class="project-card text-only large reveal-scale">
+        <div class="project-featured-badge"><span class="pulse-dot"></span>In progress</div>
+        <div class="project-info">
+          <span class="project-meta">Team of 4 · Due March 2027</span>
+          <h3>Vision-Guided SO-ARM101 Robot Arm</h3>
+          <ul class="project-points">
+            <li>A 3D-printed 6-DOF arm that will pick, sort and organize tabletop objects without hard-coded positions.</li>
+            <li>Planned to combine imitation learning (ACT), a vision-language-action model (SmolVLA) and a YOLO baseline.</li>
+            <li>Simulated in NVIDIA Isaac Sim, with ROS 2 and MoveIt 2 controlling the real arm.</li>
+          </ul>
+          <div class="project-tags"><span>ROS 2</span><span>MoveIt 2</span><span>Isaac Sim</span><span>LeRobot</span><span>YOLO</span></div>
+          <div class="project-links"><a href="https://github.com/sai-sumedh-p/so101-vla-ros2" target="_blank" rel="noopener noreferrer" class="project-link">GitHub ↗</a></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="footer">
+    <p>© 2026 Sai Sumedh P. Innovating at the intersection of Robotics and Sustainability.</p>
+  </footer>
+
+  <script src="main.js"></script>
+</body>
+
+</html>

@@ -115,15 +115,20 @@ var statObserver = new IntersectionObserver(function (entries) {
   entries.forEach(function (entry) {
     if (entry.isIntersecting) {
       var el = entry.target;
-      var target = parseInt(el.getAttribute('data-target'));
+      var target = parseFloat(el.getAttribute('data-target'));
+      var decimals = parseInt(el.getAttribute('data-decimals') || '0');
+      var suffix = el.getAttribute('data-suffix') || '';
+      var show = function (n) {
+        el.textContent = n.toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals }) + suffix;
+      };
       var dur = 2000;
       var start = performance.now();
       function tick(now) {
         var p = Math.min((now - start) / dur, 1);
         var ease = 1 - Math.pow(1 - p, 3);
-        el.textContent = Math.floor(ease * target).toLocaleString();
+        show(ease * target);
         if (p < 1) requestAnimationFrame(tick);
-        else el.textContent = target.toLocaleString();
+        else show(target);
       }
       requestAnimationFrame(tick);
       statObserver.unobserve(el);
@@ -260,7 +265,8 @@ document.querySelectorAll('#nav-links a').forEach(function (a) {
 });
 
 // ========== CONTACT FORM ==========
-document.getElementById('contact-form').addEventListener('submit', function (e) {
+var contactForm = document.getElementById('contact-form');
+if (contactForm) contactForm.addEventListener('submit', function (e) {
   e.preventDefault();
   var form = e.target;
   var btn = document.getElementById('contact-submit');
