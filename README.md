@@ -16,9 +16,8 @@
 
 ## At a glance
 
-| | |
+| Looking for | An internship in robotics or automation |
 |:--|:--|
-| **Looking for** | An internship in robotics or automation |
 | **Studying** | B.Tech in Automation and Robotics Engineering, 2024–2028, Amrita Vishwa Vidyapeetham, Coimbatore, India. CGPA 9.02 / 10 |
 | **Recent results** | Top 2 of 1,400+ teams at NitiQuest 2026, a national pitching challenge<br>2nd place at the ICSRF 2025 Hackathon, with an INR 50,000 grant |
 | **Languages** | English, Hindi, Telugu, Kannada |
