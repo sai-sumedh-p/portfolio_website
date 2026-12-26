@@ -59,6 +59,8 @@ A TurtleBot3 that learns to plan its own path while the obstacles around it keep
 </tr>
 </table>
 
+**[NodeToRobot](https://nodetorobot.github.io/)**, December 2026: a free website that teaches ROS 2 in the browser, with a terminal, your own nodes and simulated robots. I planned it, and Claude, an AI assistant, wrote the code. [Repository](https://github.com/sai-sumedh-p/nodetorobot)
+
 More on the site: [smaller projects](https://sai-sumedh-p.github.io/portfolio_website/#projects) and [coursework and labs](https://sai-sumedh-p.github.io/portfolio_website/coursework.html).
 
 ## Demos you can try

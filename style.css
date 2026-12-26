@@ -1620,6 +1620,21 @@ html.is-loading {
   overflow: hidden
 }
 
+/* One project across both columns: picture on the left, text on the right */
+@media (min-width: 769px) {
+  .project-card.wide {
+    grid-column: 1 / -1;
+    flex-direction: row
+  }
+
+  .wide .card-media {
+    flex: 0 0 50%;
+    aspect-ratio: auto;
+    border-right: 1px solid var(--line);
+    border-bottom: 0
+  }
+}
+
 .project-card.hidden,
 .case.hidden {
   display: none
